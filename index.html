@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stempelbuch</title>
+<style>
+:root{--bg:#efeadb;--card:#fffdf6;--ink:#1c271e;--mute:#667064;--green:#2d6a3a;--on-green:#f4f7ee;--stamp:#222;--blue:#1d3bb8;--line:#c9c2ab;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121b15;--card:#1b271f;--ink:#e8eee3;--mute:#9aa797;--green:#5aa86b;--on-green:#0f1a12;--stamp:#e6e6e0;--blue:#8da2ff;--line:#35453a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121b15;--card:#1b271f;--ink:#e8eee3;--mute:#9aa797;--green:#5aa86b;--on-green:#0f1a12;--stamp:#e6e6e0;--blue:#8da2ff;--line:#35453a;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Avenir Next",Avenir,"Trebuchet MS",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font:700 1.5rem/1.1 Georgia,"Times New Roman",serif;margin:0}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:16px}
+.total{text-align:right;color:var(--mute);font-size:.9rem;margin-left:auto}
+#mb{flex:none;width:48px;height:48px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
+#mb i{display:block;width:22px;height:3px;border-radius:2px;background:var(--green);transition:transform .2s,opacity .2s}
+#mb[aria-expanded="true"] i:nth-child(1){transform:translateY(8px) rotate(45deg)}
+#mb[aria-expanded="true"] i:nth-child(2){opacity:0}
+#mb[aria-expanded="true"] i:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+#menu{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:-6px 0 16px;overflow:hidden}
+#menu button{display:block;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid var(--line);color:var(--ink);padding:14px 18px;font:600 1.05rem Georgia,serif}
+#menu button:first-child{border-top:0}
+#mb:focus-visible,#menu button:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+@media(prefers-reduced-motion:reduce){#mb i{transition:none}}
+.c-blau{--green:#1f4f99;--on-green:#fff}
+.c-orange{--green:#a35010;--on-green:#fff}
+.c-rot{--green:#a3262b;--on-green:#fff}
+.c-kupfer{--green:#8a4b2a;--on-green:#fff}
+.c-ocker{--green:#80590b;--on-green:#fff}
+.c-dunkel{--green:#1a4a2b;--on-green:#fff}
+.c-hell{--green:#45802f;--on-green:#fff}
+.c-hellblau{--green:#1270a6;--on-green:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .c-blau{--green:#86adf0;--on-green:#0d1830}:root:not([data-theme="light"]) .c-orange{--green:#f0a25c;--on-green:#2a1503}:root:not([data-theme="light"]) .c-rot{--green:#f28b8b;--on-green:#2b0808}:root:not([data-theme="light"]) .c-kupfer{--green:#d9996f;--on-green:#2a1408}:root:not([data-theme="light"]) .c-ocker{--green:#e3b350;--on-green:#241a02}:root:not([data-theme="light"]) .c-dunkel{--green:#4c9566;--on-green:#08150d}:root:not([data-theme="light"]) .c-hell{--green:#a3d977;--on-green:#122006}}
+:root[data-theme="dark"] .c-blau{--green:#86adf0;--on-green:#0d1830}
+:root[data-theme="dark"] .c-orange{--green:#f0a25c;--on-green:#2a1503}
+:root[data-theme="dark"] .c-rot{--green:#f28b8b;--on-green:#2b0808}
+:root[data-theme="dark"] .c-kupfer{--green:#d9996f;--on-green:#2a1408}
+:root[data-theme="dark"] .c-ocker{--green:#e3b350;--on-green:#241a02}
+:root[data-theme="dark"] .c-dunkel{--green:#4c9566;--on-green:#08150d}
+:root[data-theme="dark"] .c-hell{--green:#a3d977;--on-green:#122006}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .c-hellblau{--green:#8ed6fb;--on-green:#05212f}}
+:root[data-theme="dark"] .c-hellblau{--green:#8ed6fb;--on-green:#05212f}
+.pw .pcard{border-left:7px solid var(--green)}
+#pass{border-top:7px solid var(--green)}
+#warn{margin:0 0 14px;padding:12px 14px;border:2px solid #b3261e;border-radius:12px;background:var(--card);font-weight:600}
+.total b{display:block;font:700 2.4rem/1 Georgia,serif;color:var(--green)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+button{font:inherit;cursor:pointer}
+.chip{border:1.5px solid var(--green);background:transparent;color:var(--green);border-radius:999px;padding:6px 14px;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--green);color:var(--on-green)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.top h2{font:700 1.2rem Georgia,serif;margin:0}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:10px 0 16px}
+.bar i{display:block;height:100%;background:var(--green);transition:width .3s}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
+.slot{border:2px dashed var(--line);background:transparent;border-radius:12px;padding:8px 4px;color:var(--mute);min-height:128px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.slot.on{border:2px solid transparent;background:color-mix(in srgb,var(--green) 8%,transparent);color:var(--ink)}
+.slot svg{width:64px;height:64px;fill:none;stroke:var(--stamp);stroke-width:4;stroke-linejoin:round}
+.slot svg text{fill:var(--stamp);stroke:none;font:700 34px Georgia,serif;text-anchor:middle}
+.slot .nr{font:700 1.6rem Georgia,serif;opacity:.55}
+.slot .d{font:italic 600 .85rem "Bradley Hand","Segoe Print","Comic Sans MS",cursive;color:var(--blue)}
+.slot .pl{font-size:.75rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
+.slot:focus-visible,.chip:focus-visible,.btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn{border:0;background:var(--green);color:var(--on-green);border-radius:10px;padding:9px 16px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--green);border:1.5px solid var(--green)}
+.btn.del{background:transparent;color:#b3261e;border:1.5px solid #b3261e}
+@media(prefers-color-scheme:dark){.btn.del{color:#ff8a80;border-color:#ff8a80}}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+label{display:block;font-size:.85rem;color:var(--mute);margin-top:10px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px}
+textarea{min-height:120px;font:.8rem/1.4 ui-monospace,Menlo,monospace}
+.log{width:100%;border-collapse:collapse;font-size:.92rem}
+.log td{padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
+.log td:first-child{font:700 1rem Georgia,serif;width:2.2em}
+.log .m{color:var(--mute);font-size:.82rem}
+.log .dt{color:var(--blue);white-space:nowrap}
+.scroll{overflow-x:auto}
+.empty{color:var(--mute);margin:0}
+.msg{color:var(--green);font-size:.85rem;margin:8px 0 0}
+[hidden]{display:none!important}
+.hd{font:700 1.15rem Georgia,serif;margin:0 0 12px}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.pcard{text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;width:100%}
+.pcard b{font:700 1.05rem Georgia,serif}
+.pcard span{color:var(--mute);font-size:.88rem}
+.pcard .bar{margin:8px 0 0}
+.pcard:hover{border-color:var(--green)}
+.pcard:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.prow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.prow input[type=checkbox]{width:auto;flex:none;transform:scale(1.3)}
+.prow .pn{flex:1;min-width:0}
+.prow .m{color:var(--mute);font-size:.82rem}
+.prow input.dt{width:8.6em;flex:none}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+a.btn{display:inline-block;text-decoration:none}
+label.btn{display:inline-block;margin:0;font-size:1rem;cursor:pointer}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40}
+#panel{position:fixed;left:0;right:0;bottom:0;z-index:50;width:100%;max-width:720px;max-height:88vh;overflow-y:auto;margin:0 auto;border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.3);padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.thumbs img{height:72px;border-radius:8px;display:block;border:1px solid var(--line)}
+summary{cursor:pointer;font:700 1.1rem Georgia,serif;list-style:none;display:flex;justify-content:space-between;align-items:center;padding:6px 0}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:600 1.4rem/1 system-ui,sans-serif;color:var(--green)}
+details[open]>summary::after{content:"\2212"}
+details[open]>summary{margin-bottom:8px}
+summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.sub{font:700 1rem Georgia,serif;margin:16px 0 4px}
+.hint{color:var(--mute);font-size:.88rem;margin:4px 0}
+select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px}
+.pw{display:flex;flex-direction:column;gap:6px}
+.pc{display:flex;flex-wrap:wrap;gap:6px}
+.ib{flex:none;min-height:38px;min-width:42px;border:1.5px solid var(--green);background:transparent;color:var(--green);border-radius:10px;font:inherit;padding:0 10px}
+.pc .ib:first-child{flex:1 1 96px}
+.ib[aria-pressed="true"]{background:var(--green);color:var(--on-green)}
+.ib:disabled{opacity:.35;cursor:default}
+.ib:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Stempelbuch <small id="ver" style="font:600 .8rem system-ui,sans-serif;color:var(--mute)"></small></h1>
+  <div class="total"><b id="tot">0</b><span id="totl"></span></div>
+  <button id="mb" type="button" aria-label="Menü" aria-expanded="false" aria-controls="menu" onclick="menu()"><i></i><i></i><i></i></button>
+</header>
+<nav id="menu" hidden><button onclick="menu(false);goHome()">Startseite</button><button onclick="menu(false);openHere()">In meiner Nähe</button><button onclick="menu(false);openTour()">Stempeltour</button><button onclick="menu(false);addPass()">Neuer Pass</button><button onclick="menu(false);openData()">Daten sichern / übertragen</button><button onclick="menu(false);openHelp()">Hilfe</button></nav>
+<p id="nojs" style="padding:12px;border:2px solid #b3261e;border-radius:12px">Diese Ansicht kann das Stempelbuch nicht ausführen (zum Beispiel die Dateivorschau am iPhone oder in WhatsApp). Bitte öffne den Web-Link im Browser.</p>
+<p id="warn" role="alert" hidden></p>
+<section id="home"></section>
+<div class="tabs" id="tabs"></div>
+<div id="foot"></div>
+<section class="card" id="pass"></section>
+<div id="scrim" hidden onclick="panel()"></div>
+<section class="card" id="panel" role="dialog" aria-modal="true" hidden></section>
+<section class="card" id="logcard"><details id="logd"><summary id="logsum">Chronik</summary><div class="scroll" id="log"></div></details></section>
+</main>
+<script>
+var KEY='stempelbuch.v1',S,ED=null,FL='all';
+var NAMES="Schleifkotengrund|Große Meilerstätte|Bergwacht Auerhahn|Bermerhütte|Dichterhain Ruhla|Ruhlaer Häuschen|Landgrafenschlucht|Drachenschlucht|*Lutherdenkmal bei Steinbach|*Gerberstein|*Chinesisches Teehäuschen|Schutzhütte Wiedeheide|Abzweig Böttchers Häuschen|Napoleon-Stein|Schutzhütte Zollstock (Rennsteig)|Wachstein|Carl-Alexander-Turm|Königshäuschen Ruhla|Meisenstein|Tempelchen Thal|*Wilde Sau|*Ruine Krayenburg|Hexenlinde Klings|*Ruine Liebenstein|*Dankmarshäuser Rhöden|*Burgruine Brandenburg|*Heldrastein|Eschenborn|Burg Creuzburg|Adolfsburg|Feensteig - Tor zum Hainich|Feensteig - Jungbrunnen|Feensteig - Spiegel|Feenfenster|Riesensage|Waldorakel|Kletterparcour Wildkatzenschleichpfad|Balancierelement Wildkatzenschleichpfad|Wiese Wildkatzenschleichpfad|Erosionsgraben|Umweltbildungsstation (UBIS)|Hünenteich|*Kurpark Bad Tennstedt|*Erlebnis Draisine|*Geografischer Mittelpunkt & Opfermoor Vogtei|*Kloster Volkenroda|*Tourist-Information Gotha|*Naherholungsgebiet Schwanenteich|*Tourist-Information Bad Langensalza|*Hofladen Landfactur|*Kneippbecken am K2 Radweg|*Fliegerkuppe|*Jagdanlage Rieseneck|*Leuchtenburg|Rupprasen|Braukopfhütte|Kalter Brunnen|Jahnhütte|DRK Hütte Neuhöfer Wiese|Hütte an der Silberwiese|Naturdenkmal Hoher Stein|Aussichtspunkt Hohe Möst|Rastplatz Finsterbach|Großer Eisenberg|Großer Finsterberg|Fichtenkopf|Sachsenstein|Schneekopf|Großer Beerberg|Friedrich-Gangzug|Grube „Roter Ochse“|Stollen und Lichtlöcher|Maienwand|Naturparkzentrum Fürstenhagen|Dieteröder Klippen|Bernterode|Martinfeld Wagental|Klüschen Hagis|Küllstedter Grund|Neunbörner|Großbartloff Wasserfall|Heuberghütte|Hülfensberg|Lengenfeld Florianspavillon|Kloster Zella|Faulunger Schranne|Grenzturm Katharinenberg|Lindenhecke|Burg Normannstein|Wisch|Gottesackerkirche|Martinfelder Fenster|Steinbruch Rüstungen|Dieteröder Dorfblick|Oechsenberghütte|Kleines Steinmeer|Säulenbruch Dietrichsberg|Pfeilerbasilika|Burg Lohra|Teichtal Hainrode|Markt Sondershausen|An der Hardt|Schloss Auleben|Wöbelsburg|Burg Straußberg|Frauenberg Sondershausen|Fachwerkturm Possen|Rondell im Possenwald|Spatenbergturm|*Flehmüllers Eiche|*Komödienplatz|*Steinsee|*Stein 100|*Lutherbank Leimbach|*Schloss Heringen|*Ochsenberg|*Schwiechenberg Hamma|Am Langen Tal|Unstrutblick|Am Kammweg|Rastplatz zwischen Kleinroda und Langenroda|Waldkapelle|Am Wiegental Wildnisweg|Knüppelbrücke|Karpfenwiese|Himmelsleiter|Sorbitzmühlenhütte|Kneipphütte im Gründel|Wassersportschule|Tourist-Information Eisenach|Mosbacher Linde|Großer Drachenstein|Naturparkstation|Kattenburg|Barbarossahöhle|Blick zur Pfanne|Blick auf Steinthaleben|Walderlebnispfad|Kyffhäuser-Denkmal|Possens Teiche|Gietenkopf|Tilledaer Tor|Schwalbenstein|Goethehäuschen|Finsteres Loch|Aschenbergstein|Hirschstein|Tempelchen|Zimmerberg Hütte|Naturpark-Tor Rennsteig|Dreistromstein|Werraquelle|Bleßberg|Saargrund|Tourist-Information Schalkau|Korbvase Almerswind|Goldmuseum|Limbacher Kreuz|Haus der Natur|Naturpark-Tor Thüringer Wald|Fellberggipfel|Fellbergbaude|Waldfrieden|Steinbächlein|Besucherzentrum Fernwasser & Naturpark|Quelitzfelsen|Heidehäuschen|Meurasteine|Schneiderfelsen|Naturpark-Tor Langer Berg|Fürst Günther Denkmal|Kreativmuseum|Tränke Friedersdorf|Trompetenhäuschen|Burg Posterstein|Rastplatz bei Schloßig|Tatami-Freizeitbad|Maiglöckchenbank am alten Bahnwartehaus|Picknickplatz an der Mönchsbrücke|Forsthaus Sattelbach|Tunnelquerung|Rondell|Wadebergblick|Waldlehrpfad Schlossberg|Waldkindergarten|Großvaterstuhl|Alte Golfwiese|Sportplatz Harzwald|Stein 16|Moorlehrpfad|Bergbaude Veilchenbrunnen|Schutzhütte 15|Forstarbeiterdenkmal|Lobdeburg|Ottonen|Saurier|Wein|Planeten|Schlösser|Napoleon|Schlauer Ux|Orchideen|Thüringer Weintor|Weinberg Bad Sulza|Bad Sulzaer Sonnenberg|Sonnenkuppe|Kneipp-Anlage Tourist-Information|Kneipp-Anlage Dammbachsgrund|Kneipp-Anlage Gottesbrünnlein|Eingangsportal Rundwanderweg Zunft & Kloß|Dammwiese|Sterngrund|Technisches Museum „Gesenkschmiede“|Waldmühle|NaturErlebnisGarten Fuchsfarm|Domblick|Waldspielplatz im Steiger|Grundmühle|An den Tastboxen|Tafelrunde|Pavillon Garnbach|Mooshäuschen|Bockfelsen|Hemmkoppentunnel|Hoheleite|Hermannsfelsen|Elternbank|Aussichtspunkt Herpf|Schutzhütte Hoher Berg|Skilift Träbes|Rastplatz an der Diesburg|Schutzhütte am Lindchen|Hutebuchen am Hemschenberg|Rastplatz und Aussichtspunkt Buchenkopf|Historischer Grenzstein|Rastplatz Steinkopf|Die Hutebuchen|Rastplatz Pappelallee|Rastplatz und Aussichtspunkt am Glasberg|Hohe Geba|Panoramaliegen|Teufelskanzel Extratour Gebaweg|Panoramaschaukel|Rastplatz Wilhelmsruh|Rhönfrieden|Aussichtspunkt Halsberghütte|Am Paradies|Krayenberg|Aussichtspunkt am Köhlershügel|Schutzhütte am Rankenberg|Keltenstätte Widderstatt|*Steinsburg Oppidum Schutzhütte|*Schutzhütte Frankenblick|Kallberg|Marienplatz|Fliederhain|Mariechenblick|Barfußpfad Wildwiese|Bodenfenster|Tobiashammer|Gothaer Vereinshütte|Lindenstein|Schöne Aussicht|Staumauer Ohratalsperre|Salzmannfelsen|Schutzhütte Ohratalsperre|Munitionshaus 20t|Vogelbeobachtungs- u. Infostand|Hutewald und Pücklerzelle|Auf der Hüttstedt|Teufelskanzel am Trusetaler Wasserfall|Aussichtspunkt Wasserfall „Alte Maß“|Aussichtspunkt über Trusetal|Reitbahnhütte|Bergahorngruppe|Hörbergbrunnen|Start/Ende Rennsteig in Hörschel|Wartburgblick|Pochteich|Schloss Dermbach|Emberghütte|Am Baier|Josupeit’s Ruh|Lehnhaus|Am Wiesendreieck|Wandertreff am Puschkinpark|Aussichtspunkt Frankensteinblick|Kunstruine Frankenstein|Spielplatz Kohlbach|Stilles Wichtelörtchen|Fotowand|Sitzraufe im Polsambachtal|Wanderhütte auf dem Pleß|Sitzgruppe am Horn|Rhönpaulus auf der Spur|Dermbacher Hütte|Rastplatz Andenhausen|Streuobstwiese bei Kaltennordheim|Schutzhütte Rhönklub ZV Reichenhausen|Grenzturm Grabenweg|Schlossplatz Geisa|Wiesenfelder Sonnenplateau|Geiserämter Kreuz|*Großer Hörselberg|*Kleiner Hörselberg|*Jesusbrünnchen|Am Dreiteichsgrund|Kohlgrundkanzel|Wiedepfuhlswiese|Bollwiese|Brückenfelsen|Rastplatz Wildgehege|Steinhauerhütte Bromacker|Hammerwandbrücke|Schnapsbuche|Spitterfall|Blockhütte an der Spitalwiese|Steinernes Loch|Steinernes Tor|Aussichtspunkt Staumauer|Naturparkinformationszentrum Spechtsbrunn|Infotafel am Altjäger-Moor|Gedenkstein Alte Heer- und Handelsstraße|Abzweig Fabrikantensteig und Glasbläserpfad|Wiefelsburg|Ehemalige Hößrichsmühle|Bratwurst-Eiche|Hoher Stein|Blühwiese|Mehrgenerationenhaus „Alter Bahnhof“|Grünes Haus|Bienenweide Burgberg Heldburg|Rottenbachgraben|Frankenmaas|Zwischen Gebrannter Brücke und Ebersdorf|Burg Scharfenstein|Schöne Aussicht Herrenberg|Kapelle Steinhagen|Am Tor der Burg Hanstein|Friesenweiher|Lindewerrablick|*Grenzlandmuseum Teistungen|*Sonnenstein Skywalk|Paulinenturm|Carolinenturm|Hainturm|Wanderhütte am „Schwarzen Stock“|Burg Frankenberg|Gaststätte „Rhönpforte“|Himmelsteiche|Große Hasenhöhe|Pfahlhaus|Parkplatz Friedensburg|Märchenpavillon Ernst-Pabst-Höhe|Naturparkhaus|Wandslebhütte|Gustav-Fehler-Höhe|Kaiser-Friedrich-Turm|Besucherbergwerk|Pochwerk Kamsdorf|Rastplatz am Lastweg|Burgwenden - Am Finnberg|Ostramondra Pauls Teich|Rothenberga Kirschberg|Witterda|Kleinfahner|Döllstädt Jägerhütte|Weiße Hütte|Schwimmbad Burgtonna|Ullrichs Ruh|Burgberg|Wallanlage|*Funkenburg Westgreußen|*Steinrinne Bilzingsleben|*Schloss und Renaissancegarten Kannawurf|*Runneburg Weißensee|*Historisch Technisches Museum Sömmerda|Aktiv & Vital Hotel|Roßbachhütte|Vereinsheim Hundesportler|Hinterm Schloss|Hochofenmuseum „Neue Hütte“|Besucherbergwerk „Finstertal“|Naturparktor Waldauer Höhe|Gasthaus Schilling|Rastplatz Schwarze Kuppe|Schutzhütte Ansbachtal|Ibergwarte|Im kleinen Paradies|Klöppelsklus|Warteberg - Mittelpunkt Deutschlands|Antoniuskapelle|Kirche St. Cosmas & Damian Geisleden|Brockenblick|Dün-Kreuz bei Heiligenstadt|Dachstal|Sagentafel Jungfrau|Sagentafel Schatz|Ruppberggipfel|Sumsel-Hütte|Baba-Jaga-Hütte|Wabl-Hütte|Schutzhütte „Vogelgrund“|Schutzhütte „An den Kastanien“|Schutzhütte „Hohe Straße“|Auto|Wal|Tafel|Saalleitenhütte|Bucheneck|Schutzhütte Spechtschmiede|Sportplatz Großkochberg|Am Waldesrand|Streuobstwiese bei Kochberg|Rastplatz Wüstung Benndorf|Rastplatz am Dorfbrunnen Oberhasel|Rastplatz auf der Blöschitz|Thüringer Landhotel Edelhof|Kreuzung Schustersteig|Drei Kienbäume|Kuhbrunnen|Mönchborn|Vogelbergklippen|*Dünkreuz Deuna|Mühlburg|Veste Wachsenburg|Burg Gleichen|*Platz der Pfadfinder Apolda|*Casparibank Buchfart|*Vollradisroda „An der Spitze“".split('|');
+function base(p,i){if(p.list!=='t430')return'';var n=NAMES[i-1]||'';return n.charAt(0)==='*'?n.slice(1):n}
+function nm(p,i){var o=p.spots&&p.spots[i];return o!=null&&o!==''?o:base(p,i)}
+function single(p,i){return p.list==='t430'&&(NAMES[i-1]||'').charAt(0)==='*'}
+function migrate(){S.passes.forEach(function(p){if(p.id==='p1'&&!p.list&&(p.total===6||p.total===430)){p.list='t430';p.total=430;if(p.name==='Wartburgkreis')p.name='Touringen - Stempelpass'}});mergeHwn();seed();fixTest();addSonder();fixKaiser();hideQr();norm()}
+function fixKaiser(){S.passes.forEach(function(p){
+  if(p.id==='ts_hwn_verz'&&p.stamps[132]&&p.stamps[132].place==='Wanderkaiser Sorge')p.stamps[132].place='Wanderkaiser Wipper I (Elend)';
+  if(p.id!=='ts_hwn_verz'||!p.spots||(p.spots[193]!=='Wanderkaiser Sorge'&&p.spots[210]!=="Steinbruch Kleiner Birkenkopf"))return;
+  var W=132,b=BUILTIN.find(function(x){return x.id==='ts_hwn_verz'}),s=p.stamps[193];
+  if(s&&/kaiser/i.test(s.place||'')){if(!p.stamps[W]){s.place=b.spots[W];p.stamps[W]=s}delete p.stamps[193]}
+  p.spots[193]=b.spots[193];if(p.spots[210]===b.spots[193]){if(p.stamps[210]){p.stamps[193]=p.stamps[210];delete p.stamps[210]}delete p.spots[210];if(p.total===210)p.total=209}
+  S.tour=(S.tour||[]).map(function(t){return t.p===p.id&&t.n===193?{p:t.p,n:W}:t.p===p.id&&t.n===210?{p:t.p,n:193}:t});
+})}
+function hideQr(){if(S.qrHid)return;S.passes.forEach(function(p){if(p.id==='ts_qr'&&!Object.keys(p.stamps).length){p.hidden=true;S.qrHid=1}})}
+var HERE=null,HOPEN=false;
+function openHere(note){
+  var list='';
+  if(HERE){var a=[];S.passes.forEach(function(p){if(p.hidden||!(geoKey(p)||p.geo))return;for(var n=1;n<=p.total;n++){var g=geo(p,n);if(!g||(HOPEN&&p.stamps[n]))continue;a.push({p:p,n:n,g:g,d:km(HERE,g)})}});
+    a.sort(function(x,y){return x.d-y.d});
+    list='<p class="hint">Die 5 nächsten Stempelstellen (Luftlinie):</p>'+a.slice(0,5).map(function(x){var s=x.p.stamps[x.n];return'<div class="prow" style="flex-wrap:wrap"><div class="pn" style="flex:1 1 60%"><b>'+x.n+'</b> '+esc(nm(x.p,x.n)||'Stelle '+x.n)+'<div class="m">'+x.d.toFixed(1).replace('.',',')+' km · '+esc(x.p.name)+'</div><div class="m" style="font-weight:700;color:'+(s?'var(--green)':'var(--blue)')+'">'+(s?'✓ gestempelt'+(s.date?' am '+fd(s.date):''):'○ noch offen')+'</div></div>'+mapLink(x.g,nm(x.p,x.n),'btn ghost',byCopy()?'Kopieren':'Karte')+'<button class="ib" onclick="tourBtn(\''+x.p.id+'\','+x.n+',this)">+ Tour</button></div>'}).join('')}
+  show('<h2 style="font:700 1.1rem Georgia,serif;margin:0">In meiner Nähe</h2><p class="msg" id="msg" role="status">'+esc(note||'')+'</p><div class="row"><button class="btn" onclick="locate()">Standort ermitteln</button></div><label for="f_here">oder Koordinaten einfügen (in der Karten-App kopiert)</label><input id="f_here" autocomplete="off" placeholder="50.896107, 11.352109" value="'+(HERE?HERE.join(', '):'')+'"><div class="row"><button class="btn ghost" onclick="hereFrom()">Mit diesen Koordinaten suchen</button></div><label><input type="checkbox" style="width:auto" '+(HOPEN?'checked':'')+' onchange="HOPEN=this.checked;openHere()"> nur offene anzeigen</label>'+appSel('openHere()')+list+'<div class="row"><button class="btn ghost" onclick="panel()">Schließen</button></div>');
+}
+function hereFrom(){var g=parseGeo(v('f_here'));if(!g){openHere('Koordinaten nicht erkannt, z. B. 50.896107, 11.352109.');return}HERE=g;openHere('Suche ab den eingegebenen Koordinaten.')}
+function locate(){
+  var no='Der Standort lässt sich hier nicht ermitteln. Kopiere ihn in deiner Karten-App und füge ihn unten ein.';
+  if(!navigator.geolocation){openHere(no);return}
+  msg('Standort wird ermittelt …');
+  navigator.geolocation.getCurrentPosition(function(q){HERE=[+q.coords.latitude.toFixed(6),+q.coords.longitude.toFixed(6)];openHere('Standort ermittelt (auf etwa '+Math.round(q.coords.accuracy)+' m).')},function(){openHere(no)},{enableHighAccuracy:true,timeout:10000});
+}
+function menu(open){var m=document.getElementById('menu'),o=open===undefined?m.hidden:open;m.hidden=!o;document.getElementById('mb').setAttribute('aria-expanded',o)}
+function col(p){
+  var n=String(p.name||'').toLowerCase();
+  if(n.indexOf('naturschätze')>=0)return'c-blau';
+  if(n.indexOf('rhön')>=0&&n.indexOf('familien')>=0)return'c-orange';
+  if(n.indexOf('eichsfeld')>=0)return'c-rot';
+  var b=BUILTIN.find(function(x){return x.id===p.id||pn(x.name)===pn(p.name)});
+  return b&&{ts_qr:'c-hellblau',ts_nouga:'c-kupfer',wps:'c-ocker',ts_ss:'c-ocker',ts_hwn:'c-dunkel',ts_hwn_verz:'c-dunkel',ts_huy:'c-dunkel',ts_talsperren:'c-dunkel',ts_sonder:'c-hell',ts_brotterode:'c-hell',ts_tabarz:'c-hell',ts_bayern:'c-hell'}[b.id]||'';
+}
+var STORE=false,VISITS=0;
+function checkStore(){try{var n=+localStorage.getItem('sb.visits')||0;localStorage.setItem('sb.visits',n+1);STORE=+localStorage.getItem('sb.visits')===n+1;VISITS=n+1}catch(e){STORE=false}if(!STORE)warn();if(typeof location!=='undefined'&&/^(file|content):/.test(location.protocol)){var w=document.getElementById('warn');w.hidden=false;w.textContent='Du hast nur die Datei geöffnet. So werden Einträge eventuell nicht gespeichert und Kartenlinks gehen nicht. Öffne das Stempelbuch über seinen Web-Link im Browser.'}}
+function warn(){var w=document.getElementById('warn');if(!w)return;w.hidden=false;w.textContent='Achtung: Dieser Browser speichert nichts. Deine Einträge gehen beim Schließen verloren. Sichere sie im Menü unter „Daten sichern / übertragen“.'}
+function storeInfo(){return STORE?'Speicher in diesem Browser: verfügbar · Aufruf Nr. '+VISITS:'Speicher in diesem Browser: gesperrt'}
+function copyMap(i,b){copyText(mapUrl(geo(cur(),i),nm(cur(),i)),b)}
+function kmlOf(p){
+  var o=[],miss=0;
+  for(var i=1;i<=p.total;i++){
+    var s=p.stamps[i];if((FL==='open'&&s)||(FL==='done'&&!s))continue;
+    var g=geo(p,i);if(!g){miss++;continue}
+    o.push('<Placemark><name>'+esc(i+' '+(nm(p,i)||(s&&s.place)||'Stempelstelle'))+'</name><description>'+(s?'gestempelt'+(s.date?' am '+fd(s.date):''):'offen')+'</description><Point><coordinates>'+g[1]+','+g[0]+',0</coordinates></Point></Placemark>');
+  }
+  return{n:o.length,miss:miss,text:'<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>'+esc(p.name)+'</name>\n'+o.join('\n')+'\n</Document></kml>\n'};
+}
+function kmlName(p){return p.name.replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g,'_').replace(/^_|_$/g,'')+'.kml'}
+function openKml(){
+  var p=cur(),k=kmlOf(p),f={all:'alle Stellen',open:'nur offene Stellen',done:'nur gestempelte Stellen'}[FL];
+  show('<h2 style="font:700 1.1rem Georgia,serif;margin:0">KML exportieren</h2><p class="msg" id="msg" role="status"></p><p>'+esc(p.name)+': '+plural(k.n,'Stelle','Stellen')+' ('+f+', wie im Filter gewählt).'+(k.miss?' '+k.miss+' ohne Koordinaten fehlen.':'')+'</p>'+(k.n?'<div class="row"><button class="btn" onclick="saveKml()">Datei speichern</button><button class="btn ghost" onclick="copyText(kmlOf(cur()).text,this)">KML-Text kopieren</button></div><p class="hint">'+(!window.claude?'Die Datei heißt '+esc(kmlName(p))+'. Du kannst sie direkt mit deiner Karten-App öffnen.':'Die Datei heißt '+esc(kmlName(p))+'.txt. Benenne sie in deiner Datei-App um und lösche das „.txt“ am Ende. Dann kannst du sie mit Maps.Me, Mapy.com oder Google My Maps öffnen.')+'</p>':'')+'<div class="row"><button class="btn ghost" onclick="panel()">Schließen</button></div>');
+}
+async function saveKml(){var p=cur();try{msg(await saveFile(kmlName(p)+(DIR||!window.claude?'':'.txt'),kmlOf(p).text))}catch(e){msg(e&&e.code==='declined'?'Speichern abgebrochen.':'Speichern ist hier nicht möglich. Nutze „KML-Text kopieren“.')}}
+function addSonder(){S.passes.forEach(function(p){
+  if(p.id!=='ts_sonder'&&pn(p.name)!=='touringen - sonderstempel')return;if(!p.spots)p.spots={};
+  [[9,'Saalfelder Feengrotten (Feengrottenweg 2, Saalfeld)','Feengrotten',[50.635192,11.342322]],[10,'Der Schiefe Turm von Bad Frankenhausen (Informationszentrum, Schwedengasse 6)','Schiefe Turm',[51.359586,11.104849]]].forEach(function(a){
+    for(var k=1;k<=p.total;k++)if(((p.spots[k]||'')+' '+((p.stamps[k]||{}).place||'')).indexOf(a[2])>=0)return;
+    var i=a[0];if(p.stamps[i]||p.spots[i]){i=++p.total;if(!p.geo)p.geo={};p.geo[i]=a[3]}else if(i>p.total)p.total=i;
+    p.spots[i]=a[1]})})}
+var BADGES={t430:[[10,'Hobby Entdecker'],[25,'Bronze Entdecker'],[50,'Profi Entdecker'],[100,'Silber Entdecker'],[150,'Master Entdecker'],[221,'Gold Entdecker'],[250,'Touringen Gipfelstürmer'],[300,'Touringen Wanderschuh'],[350,'Touringen Kompass'],[400,'Touringen Fernglas'],[430,'Touringen Entdecker']],
+ts_hwn:[[8,'Harzer Wandernadel in Bronze'],[16,'Harzer Wandernadel in Silber'],[24,'Harzer Wandernadel in Gold'],[50,'Harzer Wanderkönig'],[100,'Harzer Kaiserrucksack'],[150,'Harzer Kaiserschuh'],[222,'Harzer Wanderkaiser']],
+ts_tabarz:[[8,'Bronzenadel'],[15,'Silbernadel'],[23,'Goldnadel']],
+ts_bayern:[[5,'Teilnahme am Gewinnspiel']],
+se_natur:[[8,'Holzanstecker „8 Naturschätze“']],
+se_rhoen:[[13,'Kids-Abzeichen und Hobby-Entdecker']],
+se_eichsfeld:[[16,'Silberne Wandernadel Eichsfeld']],
+ts_brotterode:[[5,'Wandermännchen Karlchen']],
+ts_nouga:[[4,'Haselnuss-Pin']],
+wps:[[26,'Pin Wanderpass Sächsische Schweiz']],
+ts_ss:[[10,'Pin Sächsische Schweiz']],
+ts_huy:[[20,'Huy-Pin']],
+ts_talsperren:[[15,'Talsperren-Pin']],
+ts_qr:[]};
+var BNOTE={ts_qr:'Digitale Stempel: QR-Code vor Ort scannen, immer mit derselben E-Mail-Adresse. Wer alle Stempel einer Tour hat, bekommt eine Wanderurkunde (rennsteig-schwarzatal.de/wanderstempel). Die Liste hier ist noch nicht vollständig.',ts_brotterode:'Abholung in der Tourist-Information Trusetal oder der Gästeinformation Brotterode.',ts_hwn:'Außerdem: Wanderprinz/-prinzessin (Kinder) ab 11 Stempeln. Harzer Steiger ab 111 Stempeln, davon 23 festgelegte Bergbaustellen (wird hier nicht geprüft). Themennadeln brauchen eigene Begleithefte.',ts_tabarz:'Für Kinder bis 6 Jahre gibt es zusätzlich eine Kidsnadel.',ts_bayern:'Stempelkarte bis 30. November einsenden, unter den Einsendungen wird verlost.'};
+function bnote(p){var b=BUILTIN.find(function(x){return x.id===p.id||pn(x.name)===pn(p.name)});return b&&BNOTE[b.id]?'<p class="hint">'+BNOTE[b.id]+'</p>':''}
+function badges(p){if(p.list==='t430')return BADGES.t430;var b=BUILTIN.find(function(x){return x.id===p.id||pn(x.name)===pn(p.name)});return b&&BADGES[b.id]}
+function topBadge(l,n){return l.filter(function(x){return n>=x[0]}).pop()}
+function badgeLine(p,n){var l=badges(p);if(!l||!l.length)return'';var g=topBadge(l,n);return'<span>🏅 '+(g?g[1]:'Noch kein Abzeichen')+'</span>'}
+function badgeBox(p,n){
+  var l=badges(p);if(!l)return'';if(!l.length)return'<details style="margin:-6px 0 12px"><summary>🏅 Abzeichen</summary>'+bnote(p)+'</details>';var g=topBadge(l,n),nx=l.find(function(x){return n<x[0]});
+  return'<details style="margin:-6px 0 12px"'+(OPEN.bdg?' open':'')+' ontoggle="OPEN.bdg=this.open"><summary>🏅 '+(g?g[1]:'Noch kein Abzeichen')+'</summary><p class="hint">'+(nx?'Noch '+(nx[0]-n)+' Stempel bis „'+nx[1]+'“.':'Alle Stufen erreicht.')+'</p>'+l.map(function(x){return'<div class="prow"><div class="pn">'+(n>=x[0]?'✓ <b>'+x[1]+'</b>':'○ '+x[1])+'</div><span class="hint">'+x[0]+' Stempel</span></div>'}).join('')+bnote(p)+'</details>';
+}
+function mergeHwn(){
+  var old=S.passes.filter(function(p){return p.id==='ts_hwn_sonder'||(p.id!=='ts_hwn_verz'&&pn(p.name)==='hwn sonderstempel')});
+  var b=BUILTIN.find(function(x){return x.id==='ts_hwn_verz'}),t=S.passes.find(function(p){return p.id==='ts_hwn_verz'});
+  if(!old.length&&!t)return;
+  if(!t){t={id:b.id,name:b.name,total:b.total,stamps:{},spots:{}};S.passes.splice(S.passes.indexOf(old[0]),0,t);if(S.seeded&&S.seeded.indexOf(b.id)<0)S.seeded.push(b.id);else if(!S.seeded)S.seeded=(S.seed?['wps']:[]).concat(b.id)}
+  t.name=b.name;t.total=Math.max(t.total,b.total);if(!t.spots)t.spots={};
+  for(var i=1;i<=b.total;i++)if(!t.spots[i])t.spots[i]=b.spots[i];
+  if(t.spots[192]==='Walpurgis Schierke')t.spots[192]=b.spots[192];
+  var MAP={"1": 100, "2": 24, "3": 130, "5": 56, "6": 57, "8": 66, "9": 49, "10": 11, "12": 80, "13": 70, "15": 72, "4": 191, "7": 192, "11": 132, "14": 194},KEY=["im schatten", "schloss wernigerode", "arena", "im schatten", "tourist", "märchenweg", "walpurgis", "stammhaus", "dreiländer", "löwenzahn", "wanderkaiser", "holzkirche", "waldwandel", "urwald", "brockengarten"];
+  old.forEach(function(o){
+    var move={};
+    for(var n=1;n<=o.total;n++){
+      var s=o.stamps[n],own=o.spots&&o.spots[n],label=pn((s&&s.place)||own),g=o.geo&&o.geo[n];
+      if(!s&&!g&&!label)continue;
+      var to=MAP[n]&&(!label||label.indexOf(KEY[n-1])===0)?MAP[n]:0;
+      if(!to){if(!s&&!g&&!own)continue;to=++t.total;t.spots[to]=own||(s&&s.place)||'Stelle '+n}
+      move[n]=to;if(s)t.stamps[to]=s;if(g){if(!t.geo)t.geo={};t.geo[to]=g}
+    }
+    S.tour=(S.tour||[]).map(function(x){return x.p===o.id?(move[x.n]?{p:t.id,n:move[x.n]}:null):x}).filter(Boolean);
+    if(o.fav)t.fav=true;if(!o.hidden)delete t.hidden;
+    if(S.cur===o.id)S.cur=t.id;
+    S.passes.splice(S.passes.indexOf(o),1);
+  });
+}
+function fixTest(){var b=BUILTIN.find(function(x){return x.id==='ts_bayern'});S.passes.forEach(function(p){if(pn(p.name)!=='bayern entdecker')return;if(p.spots&&p.spots[1]==='Test')p.spots[1]=b.spots[1];if(p.stamps[1]&&p.stamps[1].place==='Test')p.stamps[1].place=b.spots[1]})}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var j=JSON.parse(r);if(j&&j.passes&&j.passes.length)return j}}catch(e){}
+return fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){warn()}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function cur(){return S.passes.filter(function(p){return p.id===S.cur})[0]||S.passes[0]}
+function keys(p){return Object.keys(p.stamps).map(Number).filter(function(k){return k>=1&&k<=p.total}).sort(function(a,b){return a-b})}
+function fd(iso){if(!iso)return'';var a=iso.split('-');return a.length===3?a[2]+'.'+a[1]+'.'+a[0]:iso}
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function plural(n,a,b){return n+' '+(n===1?a:b)}
+
+var VIEW='home',OPEN={rec:true,hid:false};
+function sp(a){var o={};a.forEach(function(n,i){o[i+1]=n});return o}
+var BUILTIN=[
+(function(){var a=['„Bärenpark“ (TOP-Wanderweg Bodenstein)','„Domblick“ (TOP-Wanderweg Panorama Effelder)','„Burg Bodenstein“ (Rittergeschichten)','„Hütte 490“ (Erlebnispfad Kalksteintagebau)','„Schutzhütte Bernterode“ (Pirschpfad Gerterode)','„Infotafel“ (Sagenwanderung am Hasenwinkel)','„Lange Bank“ (Panoramaweg Bernterode)','„Heierkopf“ (TOP-Grenzwanderw. Schifflersgrund)','„Lutterblick“ (TOP-Lutterblicke)','„Wilde Kirche“ (TOP-Wanderweg Wilde Kirche)','„Am Pferdebergturm“ (Rundweg Pferdeberg)','„Christus-König-Turm“ (Rundweg Zum Euzenberg)','„Ausblick zum Sonnenstein“ (Sielmann-Höhenweg)','„Sulbergwarte“ (Streuobstwanderweg Mingerode)','„Schutzhütte Rodelandblick“ (Kloster Anrode)','„Iberggasthaus“ (TOP-Wanderweg Erlebnis Iberg)'];return{id:'se_eichsfeld',name:'Touringen Sonderedition Eichsfeld',total:a.length,spots:sp(a)}})(),
+(function(){var a=['„Thüringer Rhönhaus“ (Naturlehrpfad Ellenbogen)','„Hexe“ (Hexenpfad)','„Adam und Eva“ (Rhöner Schöpfungspfad)','„Storch“ (Storchenstieg)','„Fotowand“ (Guck- u. Putschelweg), Stempelkasten bei Nr. 290 „Stilles Wichtelörtchen“','„Wildgehege“ (Wildtierpfad)','„Tiger“ (ParkSafari)','„Der dürre Klaus“','„Geis“ (Geisböckchenweg)','„Spatz“ (Spatzensteig)','„Schönseerundweg“','„Schaf“ (Schäferweg)','„Vietche“ (Vietche im Töpfche)'];return{id:'se_rhoen',name:'Touringen Sonderedition Familienwanderwege Rhön',total:a.length,spots:sp(a)}})(),
+(function(){var a=['Haus des Gastes','Obstpavillon am Schlachtenberg','Bronzeteufel','Hünenburg','12 Apostel','Ausblick Wenigentaft','Stutenhauswiese','Urwaldpfad'];return{id:'se_natur',name:'Touringen Sonderedition Naturschätze',total:a.length,spots:sp(a)}})(),
+{id:'ts_sonder',name:'Touringen - Sonderstempel',total:10,spots:sp(['Weihnachtsstempel 2024 (Glöckner, Ruhla)','MDR Osterspaziergang 2025 (Gotha, am Schloss)','Weihnachtsstempel 2025 (Burg Creuzburg)','MDR Osterspaziergang 2026 (Meiningen)','KLUB Partner des Monats Mai 2026 (Funke Media Erfurt)','34. Thüringer Wandertag (Bad Tabarz)','Landesgartenausstellung 2026 / LGA (Leinefelde-Worbis)','Weihnachten 2026 (Thiemsburg, Hainich)','Saalfelder Feengrotten (Feengrottenweg 2, Saalfeld)','Der Schiefe Turm von Bad Frankenhausen (Informationszentrum, Schwedengasse 6)'])},
+{id:'ts_brotterode',name:'Stempelpass Brotterode-Trusetal',total:8,spots:sp(['Trusetaler Wasserfall','Besucherbergwerk Hühn','Wallenburger Turm','Waldschösschen / Gehege','Dreiherrenstein','Mommelstein','Funpark Inselspark','Großer Inselsberg'])},
+{id:'ts_tabarz',name:'Bad Tabarzer Wandernadel',total:24,spots:sp(["Start Touristinfo", "Zimmerberghütte", "Hexenbank", "Hirschstein", "Aschenbergstein", "Rotenbergswiese", "Skihang", "Großer Inselsberg", "Ritzenwiese", "Kuhplatz", "Wachkopf", "Tretbecken", "Seyfahrtswiese", "Märchenwiese", "Dinopark", "Tempelchen", "Backofenloch", "Strenge Wiese", "Drehort Kaltes Herz", "Felschen", "Steinbruch", "Gesicht (Lauchagrund)", "Arno-Wiemann-Weg (Lange Bank)", "Arno-Wiemann-Weg (Abzweig Neuer Weg)"])},
+{id:'ts_nouga',name:'NougaTour Schmalkalden',total:4,spots:sp(['Kralle','Haselnuss','Herz','Blatt'])},
+(function(){var rb={ob:'Oberbayern',nb:'Niederbayern',opf:'Oberpfalz',ofr:'Oberfranken',mfr:'Mittelfranken',ufr:'Unterfranken',schw:'Schwaben'},d=[['Nationalpark Berchtesgaden','ob'],['Naturpark Altmühltal','ob'],['Ammersee','ob'],['Moorlandschaft um Benediktbeuern','ob'],['Heiden im Münchner Norden','ob'],['Nationalpark Bayerischer Wald','nb'],['Isarmündungsgebiet','nb'],['Weltenburger Enge','nb'],['Kleiner Arbersee','opf'],['Waldnaabtal','opf'],['Vogelfreistätte Großer Rußweiher','opf'],['Naturwaldreservat Fichtelseemoor','ofr'],['Luisenburg','ofr'],['Ehrenbürg','ofr'],['Nördlicher Steigerwald','ofr'],['Pegnitzau zwischen Ranna und Michelfeld','opf'],['Gräfholz und Dachsberge','mfr','Bad Windsheim'],['Geotop Hesselberg','mfr'],['Biosphärenreservat Rhön','ufr'],['Mainaue bei Augsfeld','ufr'],['Grainberg-Kalbenstein und Saupurzel','ufr'],['Hafenlohrtal','ufr'],['Allgäuer Hochalpen','schw'],['Nördlinger Ries und Wörnitztal','schw','Nördlingen'],['Augsburger Stadtwald','schw'],['Sägmühle am Großen Brombachsee','mfr'],['Zugspitze','ob'],['Chiemsee','ob'],['Umwelterlebniszentrum „Haus am Strom“','nb'],['Ilz-Infostelle Schloss Fürsteneck','nb'],['Vogelinsel Altmühlsee','mfr'],['Max-Schultze-Steig','opf'],['Umweltstation Lias-Grube e.V.','ofr'],['Senningshöhe Mirsdorf','ofr'],['Wöhrder See','mfr'],['Rothsee','mfr'],['Exerzierplatz Erlangen','mfr'],['Wildflusslandschaft Isarauen bei Geretsried','ob'],['Benninger Ried Memmingen','schw'],['Leipheimer Moos/Schwäbisches Donaumoos','schw'],['Innauen und Leitenwälder','ob'],['Donauauen zwischen Neuburg a.d.D. und Ingolstadt','ob'],['Vogelfreistätte Mittlere Isarstauseen','nb'],['Europareservat Unterer Inn','nb'],['Prackendorfer und Kulzer Moos','opf'],['Naturpark Frankenwald','ofr'],['Vogelfreistätte Glender Wiesen mit Goldbergsee','ofr'],['Steigerwaldrand bei Iphofen','ufr'],['Naturpark Nagelfluhkette','schw'],['Wasserburger Bucht','schw'],['Naturpark Steinwald','opf'],['Geotop Wachsender Felsen Usterling','nb'],['Lauterachtal und Fledermaushaus in Hohenburg'],['Halbtrockenrasen im Schwangauer Kurpark'],['Naturwaldreservat Waldstein']],a=d.map(function(x){return x[0]+(x[1]?' ('+rb[x[1]]+(x[2]?', '+x[2]:'')+')':'')});return{id:'ts_bayern',name:'Bayern Entdecker',total:a.length,spots:sp(a)}})(),
+{id:'ts_hwn',name:'Harzer Wandernadel',total:222,spots:sp(["Eckertalsperre (Staumauer)", "Scharfenstein (Rangerstation)", "Am Kruzifix (Schutzhütte)", "Taubenklippe", "Froschfelsen", "Obere Ilsefälle (Bremer Hütte)", "Gasthaus Plessenburg", "Stempelsbuche", "Brockenhaus", "Große Zeterklippe", "Eckerloch", "Achtermannshöhe", "Ahrentsklint", "Schnarcherklippe (Schutzhütte)", "Leistenklippe", "Ferdinands Stein", "Trudenstein", "Grenzweg am Kaffeehorst", "Skidenkmal", "Barrenberg (Aussichtspunkt)", "Heleneruh - Elend", "Gelber Brink", "Molkenhausstern", "Wolfsklippe", "Oberförster-Koch-Denkmal", "Mönchsbuche", "Ottofelsen", "Gasthaus Steinerne Renne", "Elversstein", "Ilsestein", "Agnesberg", "Gasthaus Christianental", "Stapenberg", "Scharfenstein", "Gasthaus Armeleuteberg", "Peterstein", "Büchenberg", "Galgenberg", "Tagebau Felswerke", "Königshütter Wasserfall", "Ruine Königsburg", "Trogfurter Brücke", "Hohe Tür - Wasserscheide Weser-Elbe (Wasserscheide Weser-Elbe „Hohe Tür“)", "Kapitelsberg", "Dicke Tannen", "Grenzmuseum (Ring der Erinnerung)", "Oberharzblick am Buchenberg", "Stierbergsteich", "Grüntal", "Walzenhütte", "Carlsturm", "Trageburg", "Hassel-Vorsperre", "Rotestein", "Wüstung Sellkenfelde/Kirche", "Rappbodeblick Trautenstein", "Echowiese Allrode", "Pferdchen", "Klostergrund Michaelstein", "Stemberghaus-Köhlerei", "Harzer Grauwacke Riede", "Talsperre Wendefurth (Bergseite)", "Schöneburg (Aussichtspunkt)", "Böser Kleef (Aussichtspunkt)", "Gasthaus Todtenrode", "Wilhelmsblick (Aussichtspunkt)", "Weisser Hirsch (Aussichtspunkt)", "\"Pfeil\"-Denkmal", "Sonnenklippe (Bodetal)", "Prinzensicht (Aussichtspunkt)", "Rosstrappe (Abzweig Schurre)", "La Viershöhe", "Glockenstein", "Hamburger Wappen (Teufelsmauer)", "Hahnenkleeklippen", "Großvaterfelsen", "Ruine Luisenburg", "Barocke Gärten", "Otto-Ebert-Brücke", "Burgruine Regenstein", "Sandhöhlen im Heers", "Regenstein-Mühle", "Austbergturm", "Altenburg (bei Heimburg)", "Wasserkunst Thumkuhlental", "Bisonhehege Stangerode", "Volkmars Keller", "Aussichtspavillon Hoher Kleef", "Schornsteinberg", "Roter Schuss", "Rammelsberg Goslar", "Poppenberg mit Aussichtsturm", "Dreitälerblick", "Dreiherrenstein (am Brandhai 48A)", "Ilfelder Wetterfahne", "ehemalige Steinmühle", "Ziegenalm Sophienhof", "Ruine Hohnstein", "Harzer Holzdampflok", "Ebersburg", "Einhornhöhle", "Lageswarte", "Luchsstein", "Tränkebachhütte", "Prinzenlaube", "Schöne Aussicht Bielstein (Schöne Aussicht, Bielstein)", "Maaßener Gaipel", "Sudmerberger Warte", "Heimberg", "Granstausee", "Steinbergturm Steinbergalm", "Liebesbank", "Grumbacher Teich", "Ramseck", "Bismarck-Turm", "Verlobungsinsel in der Oker", "Treppenstein", "Kästehaus", "Hallesche Hütte an den Ahrensberger Klippen", "Elfenstein", "Aussichtsreich Burgberg", "Kreuz des deutschen Ostens", "Gasttätte  Rinderstall", "Köte am Heidenstieg", "Schalker Turm", "Lochstein, Oberer Schalker Graben", "Weppner Hütte, Jägersbleeker Teich", "Huttaler Widerwaage", "Hütte im Weltwald", "Iberger Albert-Turm", "Kaysereiche (Schutzhütte)", "Schwarzenberg, Hütte Brockenblick", "Förster-Ludwig-Platz", "Gustav-Baumann-Weg", "Wolfswarte", "Eckersprung", "Bärenbruchner Teich", "Braunseck", "Kuckholzklippe", "Eselplatz", "Oberen Hahnebalzer Teich", "Mandolinenhütte", "Köte Schindelkopf", "Hanskühnenburg", "Schmidts-Denkmal", "Großes Wehr Morgenbrodstal", "Eleonorenblick", "Naturmythenpfad", "Kleine Oker", "Großer Knollen", "Ruine Scharzfels", "Knollenkreuz", "Goedeckenplatz", "Dreibrodesteine", "Rehberger Grabenhaus", "Wurmberg-Baude", "Kapellenfleck", "Hassenstein", "Stöberhai", "Helenenruh", "Stefanshütte", "Kreuztalsklippe", "Gipfelblick am Kaiserweg", "Stiefmutter", "Wendel-Eiche", "Sachsensteinhütte", "Hexentanzplatz Walkenried, Ellricher Blick", "Dreieckiger Pfahl", "Molkenhaus", "Rabenklippe", "Altarklippe (oberhalb d. Granestausees)", "Katzsohlteich", "Waldwiese Hirschbüchenkopf", "Hohnehof", "Schaubergwerk Glasebach Stollen", "Uhlenköpfe Hänichen", "Verlobungsurne Alexisbad", "Hirschgrund (am Gasthaus Königsruh)", "IV. Friedrichshammer", "Alter Kohlenschacht", "Forstmeister Tannen", "Schirm Ballenstedt", "Försterblick Gernrode", "Bärendenkmal", "Preußenturm", "Anhaltinischer Saalstein", "Lauenburg", "Teufelsmauer Weddersleben", "Große Teufelsmühle", "Bergrat-Müller-Teich", "Laubtalblick", "Historischer Gipsbrennofen", "Stahlquelle", "Hellergrund", "Köthener Hütte", "Bremer Teich", "Burgruine Anhalt", "Glockensteine", "Bismarckturm", "Burg Falkenstein", "Konradsburg", "Landschaftspark Degenerhausen", "Schutzhütte am Mettenberg", "Selkesicht an der Ackeburg", "Rastplatz unterhalb des Cluesberges", "Hahnstein", "Mausoleum", "Burgruine Grillenburg", "Moltkewarte (Aussichtsturm)", "Schöne Aussicht Hainrode", "Kiliansteiche", "An der Queste", "Bauerngraben Schautafel RVH", "Reesbergdoline", "Josephshöhe (Auerberg)", "Lutherbuche", "Sonnenkappe Oderteich (NPH)", "Neustädter Talsperre", "Wippertalsperre Bank am Rundweg", "Phillippsgruß", "Jungfernklippe", "Bergbaulehrpfad Wettelrode"])},
+{id:'ts_hwn_verz',name:'HWN Sonderstempel',total:209,spots:sp(["BAHNHOF STÖBERHAI SONDERSTEMPEL", "Sonderstempel Badenhäuser Königsstein- Karstwanderweg", "Borkenkäferpfad", "Sonderstempel Liebesbankweg", "Elrich Freibad", "Sonderstempel Glasmanufaktur Derenburg", "Königspfalz Bodfeld", "Oder Minigolf Sonderstempel", "Schloss Harzgerode", "Bienenpfad Wieda", "Löwenzahn Entdeckerpfad", "StempelStelle HWN Stecklenburg Themenheft Harzer Geschichtsorte", "Sonderstempel Erichsburg", "Königspfalz Derenburg", "Rosenburg", "Ruine Domburg", "Burg Schlanstedt", "Schloss Ballenstedt", "Sonderstempel Flehmüllers Eiche", "Schloss Hessen", "„Kleiner Harz“", "Sonderstempel Harzer Hexenstieg", "Sonderstempel (Marienhof)", "Schloss Wernigerode", "Selkenfelder Schanze", "Sewekenberge, -warte", "St. Wiperti", "Stapelburg", "Treseburg", "Westerburg", "Winzenburg", "Wasserburg Zilly", "Schloss Quedlinburg", "Burgruine Hausneindorf", "Großes Schloss Blankenburg", "Güntersburg", "Heinrichsburg", "Huysburg - Burgen und Schlösser", "kleines Schloss Blankenburg", "Lutherweg Sonderstempel", "Sonderstempelstelle Lutherweg", "Lutherweg „Kalte Stelle“ Unterrißdorf", "Lutherweg Naturerlebnisstation Möllendorf", "Lutherweg Schutzhütte Baumrode", "Lutherweg Naturerlebnisstation Dankerode", "Lutherweg Feldflur Hayn", "Zweiländereiche", "Jungbrunnen", "Dreiländerstein", "Ahornpark Ilfeld", "Baumwipfelpfad Harz", "Titan RT", "Museum im Ritterhaus", "Walderlebnispfad Bärenstein", "Rodelhaus Braunlage", "Wernigerode Tourismusbüro", "Sonderstempel Wernigeröder Märchenweg", "Pullman City Harz", "Jagdschloss Windenhütte", "Schausägewerk Ehrt", "Bad Harzburg Schlackenplatz", "Auerhuhngehege Lonau", "Hasseröder Ferienpark", "Waldbad Elend", "Waldcafe Forellenteich", "Stammhaus Schierker Feuerstein", "Sonderstempelstelle Argenta Wohnpark", "Park Hohenrode", "Kleines Schloss Bundeswehrausstellung", "Harzer Wandernadel Sonderstempelstelle WaldWandel Brocken", "WaldWandelWeg", "Brockengarten", "Löwenzahn-Entdeckerpfad", "HarzWaldHaus", "Sonnenstein", "Baumschwebebahn Bad Harzburg", "Harzmuseum Wernigerode", "Das Rote Sofa Benneckenstein", "Baumpflanzaktion", "Holzkirche Elend", "Sonderstempelstelle HWN Siebertalhütte", "Im Schatten der Hexe #I (Geistmühle)", "Im Schatten der Hexe #II (St. Laurentius Wehrstedt)", "Im Schatten der Hexe #III (Burchardikloster)", "Im Schatten der Hexe #IV (Wassertorturm Halberstadt)", "Im Schatten der Hexe #V (Rathaus)", "Im Schatten der Hexe #VI (Seniorenheim am Dom)", "im Schatten der Hexe #VII (Polizei/Stadtpark)", "Im Schatten der Hexe #VIII (Klusfelsen)", "Im Schatten der Hexen #IX (Fuchsklippe)", "Im Schatten der Hexe #X (Langensteiner Höhlenwohnungen)", "Im Schatten der Hexe #XI (Gläserner Mönch)", "Im Schatten der Hexe CXIV (Belvedere Spiegelsberge)", "Im Schatten der Hexe (Bismarckturm)", "Im Schatten der Hexe (Krähenhüttenfelsen)", "Im Schatten der Hexe (Buchwichtel)", "Im Schatten der Hexe - Sonderstempel (Mendelssohn-Akademie)", "Im Schatten der Hexe - Sonderstempel (Schäferhof Langenstein)", "Im Schatten der Hexe - Sonderstempel (Schraube-Museum)", "Im Schatten der Hexe LI", "Im Schatten der Hexe (HUY)", "HWN990702 Ravensberg Berghof", "Waldbühne Benneckenstein", "Stabkirche Stiege", "Alte Dorfschmiede", "Punkt 94", "Pavillon Am Gallenberg", "Wald für morgen", "200 Jahre Kneipp", "Harsleben", "Am Eichenberg 95", "Burgruine Lichtenstein- Karstwanderweg", "Feldherrenhügel Karstwanderweg", "Dünaer Rötzelkamm - Karstwanderweg", "Herzberger Papenberg - Karstwanderweg", "Sonderstempel Waldbewohner", "100 Jahre Stadtrecht Thale - unsicher", "Stadtmuseum Ellrich", "Harzer Wanderkinder #15", "Harzer Wanderkinder #14", "Sonderstempel Rosarium", "Sonderstempel Pölsfelder Barbarenschacht", "Hirschbrunnen", "Tiergehege am Fallstein Osterwieck", "Stempel Harzer Wandernadel", "Karstwanderweg Salzspring", "Partnerstempel", "Sonderstempel HWN, Panoramaradweg Ferkeltaxe", "Schatten der Hexen XLIV (Radau Bad Harzburg)", "Schatten der Hexen LIV (Feuersteinarena)", "Schatten der Hexen DvH (Goldbachmühle)", "Wanderkaiser Wipper I", "Tourist-Information Goslar", "Sonderstempel Globetrotter", "Sonderstempel Erzbergwerk Rammelsberg", "Sonderstempel Transall Luftfahrtmuseum", "Klosterwanderweg - Kloster Wöltingerode", "Klosterwanderweg - Stiftskirche St. Cyriakus, Gernrode", "Klosterwanderweg - Kloster Wendhusen", "Klosterwanderweg - Kloster Michaelstein", "Klosterwanderweg - Neuwerkirche Goslar", "Klosterwanderweg - Kloster Sankt Marien", "Klosterwanderweg - Kloster Himmelpforte", "Klosterwanderweg - Bergkirche St. Bartholomäus", "Klostersonderstempel Burchardi Kloster", "Klosterwanderweg - Stiftskirche St. Georg, Grauhof", "Klosterwanderweg - St. Johanniskirche", "Klosterwanderweg - Kloster Ilsenburg", "Klosterwanderweg - Kloster Drübeck", "Sonderstempel HWN 9900 Grenzturm Rhoden", "Technische Universität Clausthal", "United Kids Foundation", "Sonderstempel HWN, Wasserweg Stromaufwärts", "1030 Jahre Schachdorf Ströbeck", "Sonderstempel Heilberufe", "Sonderstempel Cafe Winuwuk Sonnenhof", "temporärer, wandernder Stempelkasten Saison 2025", "HWN Partner Conditorei Wiecker", "HWN Partner Hofladen Hedersleben", "Sonderstempel: Botanischer Garten", "Sonderstempel HWN 9906, Museum für Naturkunde", "Sonderstempel: HWN Partner: Friwi Werk Witte", "Sonderstempel 9960 Matthias Schmidt Berg", "Sonderstempel der Harzer Wandernadel: 200 Jahre Julius Kühn", "HWN Werner-von-Siemens Gymnasium Magdeburg", "Sonderstempel - Iberger Tropfsteinhöhle", "Sonderstempel HWN Holunderradweg", "Sonderstempel Trogfurther Brücke", "Sonderstempel HWN, Königstein mit Kamelfelsen", "Sonderstempel HWN, Wasserweg Stromabwärts", "Lutherwanderweg", "Kaiser-Otto-Höhenweg „Butterkuppe“, Sangerhausen", "Vogelschutzgebiet, Kelbra", "Wüstung Hohenrode, Grillenberg", "Längste Bank, Harzungen", "Ahornpark, Ilfeld", "Zum Wanderschuh, Friedrichsbrunn", "Rotes Sofa, Benneckenstein", "Nationales Naturerbe, Blankenburg", "Harzer-Höhenvieh-Pfad „Station 3“, Tanne", "Adonisröschen, Börnecke", "Luisenblick, Aschersleben", "Schäderpavillon, Wolfshagen", "Pavillon Gallenberg, Wildemann", "Feenhöhe, Osterode", "Seelenpfad, Herzberg", "Waldcafé Forellenteich, Braunlage", "„Wald für morgen“, Goslar", "Königshütte, Bad Lauterberg", "Lonauer Wasserfall, Herzberg", "Im Schatten der Hexen (Schloss Heringen)", "Walpurgis Schierke (Kurpark, nur am 30.04.)", "Steinbruch Kleiner Birkenkopf", "Urwaldsteig", "Museumshof \"Ernst Koch\" Silstedt", "Glasmanufaktur Derenburg „Hüttengarten“", "Miniaturenpark \"Kleiner Harz\" im Bürgerpark Wernigerode", "Start Walderlebnispfad Bärenstein", "Selketalbahn", "Rübelandbahn", "Westernstadt Pullman City Harz", "Bienenpfad Wieda", "Borkenkäferpfad", "BaumSchwebeBahn", "Wald für morgen", "Pastorenstein", "Harzgeröder KugelSpass / Lebensraum Biotopbaum", "Matthias-Schmidt-Berg", "Park Hohenroda, Sonderstempel 9935"])},
+{id:'ts_huy',name:'Harz - Huy-Stempel',total:20,spots:sp(["Schäfer's Hof", "Bismarckturm Osterwieck", "Stötterlingenburg Lüttgenrode", "Kalksteinbruch Hoppenstedt", "Grenzturm Rhoden", "Deersheim", "Wasserburg Zilly", "Schloss Hessen", "Windpark Druiberg", "Heiketalwarte", "Mühle Badersleben", "Linde Vogelsdorf", "Heimatmuseum Dedeleben", "Wasserschloss Westerburg", "Quelle Piepenpal Huy-Neinstedt", "Blechbude Wilhelmshall", "Daneilshöhle", "Gletschertöpfe", "Huysburg", "Burg Schlanstedt"])},
+{id:'ts_talsperren',name:'Harz - Talsperren (Sonderheft)',total:15,spots:sp(["Frankenteich", "Sösetalsperre", "Hochwasserschutzbecken Kalte Bode", "Birnbaumteich", "Siebersteinteich", "Speicher Wettelrode", "Mühlenteich Güntersberge", "Talsperre Kelbra", "Fürstenteich", "Neuer Teich", "Kunstteich Neudorf", "Rappbode Talsperre", "Kunstteich Ballenstedt", "Rückhaltebecken Wippra", "Heiliger Teich"])},
+{id:'ts_qr',hidden:true,name:'QR-Wanderstempel Rennsteig-Schwarzatal',total:20,spots:sp(['Schwarzaquelle (Schutzhütte)','Wurzelberghütte','Wanderstart Schwarzmühle (Bahnhaltepunkt)','Wanderstart Barigauer Turm','Ortszentrum Unterhain (Bushaltestelle)','Meuselbacher Kuppe','Destillerie Großgölitz','Schloss Schwarzburg','Glasapparatemuseum Cursdorf','Bahnhof Bad Blankenburg (Infotafel)','Kräuterhütte','Wanderstart Unterweißbach','Wanderstart am Chrysopraswehr','Wanderstart Lichtenhain (Bergbahnstation)','Wanderstart Goldisthal','Sperrenblick Schneiderfelsen','Ortszentrum Oberhain (Infotafel Pfützenberg)','Hütte Güldene Kirche','Infotafel am Kräutergarten','Flossteich'])},
+{id:'ts_ss',name:'Stempelpass Sächsische Schweiz',total:10,spots:sp(['Papststein','Brand-Aussicht','Lilienstein','Schrammsteine','Felsentor Kuhstall (Bergwirtschaft Kuhstall)','Bad Schandau (Café und Bistro Drehscheibe)','Ungerberg','Kirnitzschbrücke (Gasthaus Buschmühle)','Winterstein (Neumann Mühle)','Urlaubsmagie'])},
+{id:'wps',name:'Wanderpass Sächsische Schweiz',total:26,spots:sp(["Über die Basteibrücke (Berghotel Bastei)", "Wanderung zur Oberen Schleuse (Buchenparkhalle Hinterhermsdorf)", "Aufstieg zur Brand-Aussicht (Brand-Baude)", "Auf den Kleinen Bärenstein (Laasenhof)", "Auf den Großen Bärenstein (Schokoladencafé Adoratio am Schlosspark)", "Felsenlabyrinth Langenhennersdorf (Imkerei Thiele in Langenhennersdorf)", "Wanderung zum Papststein (Bergwirtschaft Papststein)", "Pfaffenstein und Barbarine (Berggaststätte Pfaffenstein)", "Liliensteinblick am Gohrisch (Quartier 5 in Gohrisch)", "Wanderung zum Katzstein (Katzsteinbaude)", "Herkulessäulen & Zeisigstein (Daxensteinbaude)", "Hoher Schneeberg (Daxensteinbaude)", "Wanderung rund um Bad Schandau (Café und Bistro Drehscheibe am Bahnhof Bad Schandau)", "Wanderung auf die Hohe Liebe (Schrammsteinbaude)", "Schrammstein-Gratwanderung (Schrammsteinbaude)", "Über Kaiserkrone und Zirkelstein (Dorfladen Schöna)", "Carolafelsen und Frienstein (Café Bistro Daheim in Schmilka)", "Kuhstall (Bergwirtschaft am Kuhstall)", "Wanderung auf dem Panoramaweg (Gaststätte Panorama Camping Lichtenhain)", "Goldsteig & Heringsloch (Gasthaus Buschmühle)", "Winterstein (Neumannmühle im Kirnitzschtal)", "Arnstein und Kleinstein (Ottendorfer Hütte)", "Wanderung zum Königsplatz (Sonnenhof Hinterhermsdorf)", "Rund um die Kräuterbaude (Kräuterbaude Saupsdorf)", "Unger-Stufenweg (Ungerberg Gaststätte)", "Aufenthalt bei Urlaubsmagie (Urlaubsmagie-Ferienwohnungen)"])}
+];
+function isTour(p){return p.list==='t430'||/touringen/i.test(p.name||'')}
+function rank(p){return p.fav?0:isTour(p)?1:2}
+function seed(){
+  var done=S.seeded||(S.seed?['wps']:[]);
+  BUILTIN.forEach(function(b){
+    if(done.indexOf(b.id)>=0)return;
+    done.push(b.id);
+    if(S.passes.some(function(p){return p.id===b.id||pn(p.name)===pn(b.name)}))return;
+    var np={id:b.id,name:b.name,total:b.total,stamps:{},spots:JSON.parse(JSON.stringify(b.spots))},at=S.passes.length;
+    if(b.hidden)np.hidden=true;
+    if(isTour(np)){var k=-1;S.passes.forEach(function(p,i){if(rank(p)<=1)k=i});at=k+1}
+    S.passes.splice(at,0,np);
+  });
+  S.seeded=done;S.seed=1;
+}
+function hidePass(id,h){var p=S.passes.find(function(q){return q.id===id});if(!p)return;if(h)p.hidden=true;else delete p.hidden;render()}
+function norm(){var f=S.passes.filter(function(p){return p.fav}),n=S.passes.filter(function(p){return !p.fav});S.passes=f.concat(n)}
+function favPass(id){var i=S.passes.findIndex(function(p){return p.id===id});if(i<0)return;var p=S.passes[i];if(p.fav){delete p.fav;norm()}else{p.fav=true;S.passes.splice(i,1);S.passes.unshift(p)}render()}
+function movePass(id,d){var i=S.passes.findIndex(function(p){return p.id===id}),j=i+d;if(i<0)return;while(j>=0&&j<S.passes.length&&S.passes[j].hidden)j+=d;if(j<0||j>=S.passes.length||!!S.passes[j].fav!==!!S.passes[i].fav)return;var t=S.passes[i];S.passes[i]=S.passes[j];S.passes[j]=t;render()}
+function render(){render0();view()}
+function view(){
+  var h=VIEW==='home';
+  document.getElementById('pass').className='card '+col(cur());
+  ['tabs','pass','logcard','foot'].forEach(function(id){document.getElementById(id).hidden=h});
+  document.getElementById('home').hidden=!h;
+  if(h)home();
+}
+function home(){
+  var vis=S.passes.filter(function(p){return !p.hidden}),hid=S.passes.filter(function(p){return p.hidden}),hidSec=hid.length?'<details'+(OPEN.hid?' open':'')+' ontoggle="OPEN.hid=this.open" style="margin-top:12px"><summary>Ausgeblendete Pässe ('+hid.length+')</summary>'+hid.map(function(p){return'<div class="prow"><div class="pn"><b>'+esc(p.name)+'</b><div class="m">'+keys(p).length+' von '+p.total+'</div></div><button class="btn ghost" onclick="hidePass(\''+p.id+'\',0)">Einblenden</button></div>'}).join('')+'</details>':'';
+  var cards=vis.map(function(p,ix){var n=keys(p).length,up=ix>0&&!!vis[ix-1].fav===!!p.fav,dn=ix<vis.length-1&&!!vis[ix+1].fav===!!p.fav,pct=p.total?Math.round(n/p.total*100):0;return'<div class="pw '+col(p)+'"><button class="pcard" onclick="pick(\''+p.id+'\')"><b>'+(p.fav?'★ ':'')+esc(p.name)+'</b><span>'+n+' von '+p.total+(n===p.total&&p.total?' · komplett':'')+'</span>'+badgeLine(p,n)+'<div class="bar"><i style="width:'+pct+'%"></i></div></button><div class="pc"><button class="ib" aria-pressed="'+!!p.fav+'" onclick="favPass(\''+p.id+'\')">'+(p.fav?'★ Favorit':'☆ Favorit')+'</button><button class="ib" aria-label="Nach oben" '+(up?'':'disabled')+' onclick="movePass(\''+p.id+'\',-1)">▲</button><button class="ib" aria-label="Nach unten" '+(dn?'':'disabled')+' onclick="movePass(\''+p.id+'\',1)">▼</button><button class="ib" onclick="hidePass(\''+p.id+'\',1)">Ausblenden</button></div></div>'}).join('');
+  var rows=[];S.passes.forEach(function(q){keys(q).forEach(function(k){var s=q.stamps[k];rows.push({d:s.date||'',pass:q.name,nr:k,place:s.place})})});
+  rows.sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0});rows=rows.slice(0,5);
+  var rec=rows.length?'<div class="scroll"><table class="log">'+rows.map(function(r){return'<tr><td>'+r.nr+'</td><td>'+esc(r.place||'Ohne Ortsangabe')+'<div class="m">'+esc(r.pass)+'</div></td><td class="dt">'+fd(r.d)+'</td></tr>'}).join('')+'</table></div>':'<p class="empty">Noch kein Stempel eingetragen. Öffne einen Pass und tippe auf ein Feld.</p>';
+  document.getElementById('home').innerHTML='<section class="card"><h2 class="hd">Meine Stempelpässe</h2><div class="hgrid">'+cards+'</div>'+hidSec+'</section><section class="card"><details'+(OPEN.rec?' open':'')+' ontoggle="OPEN.rec=this.open"><summary>Zuletzt gestempelt</summary>'+rec+'</details></section>';
+}
+function render0(){
+  S.cur=cur().id;
+  var all=0;S.passes.forEach(function(p){all+=keys(p).length});
+  document.getElementById('tot').textContent=all;
+  document.getElementById('totl').textContent=(all===1?'Stempel':'Stempel')+' in '+plural(S.passes.length,'Pass','Pässen');
+  document.getElementById('tabs').innerHTML='<button class="chip" onclick="goHome()">‹ Startseite</button>'+S.passes.filter(function(p){return !p.hidden||p.id===S.cur}).map(function(p){return'<button class="chip '+col(p)+'" aria-pressed="'+(p.id===S.cur)+'" onclick="pick(\''+p.id+'\')">'+(p.fav?'★ ':'')+esc(p.name)+' · '+keys(p).length+'/'+p.total+'</button>'}).join('')+'<button class="chip" onclick="addPass()">+ Neuer Pass</button>';
+  var p=cur(),n=keys(p).length,pct=p.total?Math.round(n/p.total*100):0;
+  var g='';
+  for(var i=1;i<=p.total;i++){
+    var s=p.stamps[i];
+    if((FL==='open'&&s)||(FL==='done'&&!s))continue;
+    if(s){var rot=((i*37)%9)-4;
+      g+='<button class="slot on" onclick="editStamp('+i+')" aria-label="Stempel '+i+' bearbeiten"><svg viewBox="0 0 100 100" style="transform:rotate('+rot+'deg)"><path d="M50 6 L88 28 L88 72 L50 94 L12 72 L12 28Z"/><text x="50" y="64">'+i+'</text></svg><span class="d">'+fd(s.date)+'</span><span class="pl">'+esc(s.place)+'</span></button>'}
+    else g+='<button class="slot" onclick="editStamp('+i+')" aria-label="Stempel '+i+' eintragen"><span class="nr">'+i+'</span><span class="pl">'+(single(p,i)?'* ':'')+esc(nm(p,i)||'offen')+'</span></button>';
+  }
+  document.getElementById('pass').innerHTML='<div class="top"><h2>'+esc(p.name)+'</h2><span>'+n+' von '+p.total+(n===p.total&&p.total?' · komplett':'')+'</span></div><div class="bar"><i style="width:'+pct+'%"></i></div>'+badgeBox(p,n)+'<div class="row" style="margin:0 0 14px"><button class="chip" aria-pressed="'+(FL==='all')+'" onclick="setFL(\'all\')">Alle</button><button class="chip" aria-pressed="'+(FL==='open')+'" onclick="setFL(\'open\')">Offen</button><button class="chip" aria-pressed="'+(FL==='done')+'" onclick="setFL(\'done\')">Gestempelt</button><button class="btn ghost" onclick="openPhoto()">Aus Foto importieren</button><button class="btn ghost" onclick="openKml()">KML exportieren</button><button class="btn ghost" onclick="editPass()">Pass bearbeiten</button></div><div class="grid">'+g+'</div>';
+  var rows=[];[cur()].forEach(function(q){keys(q).forEach(function(k){var s=q.stamps[k];rows.push({d:s.date||'',pass:q.name,nr:k,place:s.place,note:s.note})})});
+  rows.sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0});
+  document.getElementById('logsum').textContent='Chronik ('+rows.length+')';
+  document.getElementById('log').innerHTML=rows.length?'<table class="log">'+rows.map(function(r){return'<tr><td>'+r.nr+'</td><td>'+esc(r.place||'Ohne Ortsangabe')+'<div class="m">'+esc(r.pass)+(r.note?' · '+esc(r.note):'')+'</div></td><td class="dt">'+fd(r.d)+'</td></tr>'}).join('')+'</table>':'<p class="empty">Noch kein Stempel eingetragen. Tippe oben auf eine Stempelstelle.</p>';
+  save();
+}
+function setFL(f){FL=f;render()}
+function pick(id){S.cur=id;VIEW='pass';ED=null;panel();render();window.scrollTo(0,0)}
+function goHome(){VIEW='home';ED=null;panel();render();window.scrollTo(0,0)}
+function show(html){var el=document.getElementById('panel');if(!html)stopCam();el.hidden=!html;document.getElementById('scrim').hidden=!html;el.innerHTML=html||'';if(html)el.scrollTop=0}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!document.getElementById('panel').hidden)panel()});
+function panel(){show(null)}
+
+function editStamp(i){var p=cur(),s=p.stamps[i]||{};ED=i;
+  show('<h2 style="font:700 1.1rem Georgia,serif;margin:0">Stempel '+i+' · '+esc(p.name)+'</h2><label for="f_pl">Stempelstelle / Ort</label><input id="f_pl" value="'+esc(s.place||nm(p,i))+'"><label for="f_dt">Datum (TT.MM.JJJJ)</label><input id="f_dt" type="text" inputmode="numeric" autocomplete="off" placeholder="TT.MM.JJJJ" maxlength="10" value="'+esc(fd(s.date||today()))+'" oninput="dfmt(this,event)"><div class="row" style="margin-top:6px"><button class="chip" onclick="setD(0)">Heute</button><button class="chip" onclick="setD(1)">Gestern</button></div><label for="f_no">Tour / Notiz</label><input id="f_no" value="'+esc(s.note)+'"><p class="hint" style="margin-top:12px">„Nur Stelle speichern“ legt Ort und Name an, ohne den Stempel als erhalten zu markieren.</p><div class="row"><button class="btn" onclick="saveStamp()">Als gestempelt eintragen</button><button class="btn ghost" onclick="saveSpot()">Nur Stelle speichern</button><button class="btn ghost" onclick="panel()">Abbrechen</button>'+(p.stamps[i]?'<button class="btn del" onclick="delStamp()">Entfernen</button>':'')+'</div><p class="msg" id="msg" role="status"></p>');
+  geoBox(i)}
+function saveStamp(){var p=cur(),raw=v('f_dt').trim(),iso=raw?pd(raw):'';if(raw&&!iso){msg('Ungültiges Datum. Bitte als TT.MM.JJJJ eingeben, z. B. 03.03.2024.');return}var pl=v('f_pl').trim();p.stamps[ED]={place:pl,date:iso,note:v('f_no').trim()};setSpot(p,ED,pl);panel();render()}
+function setSpot(p,i,name){if(!p.spots)p.spots={};if(name&&name!==base(p,i))p.spots[i]=name;else delete p.spots[i]}
+function saveSpot(){var p=cur(),pl=v('f_pl').trim();setSpot(p,ED,pl);if(p.stamps[ED])p.stamps[ED].place=pl;panel();render()}
+function delStamp(){delete cur().stamps[ED];panel();render()}
+function v(id){return document.getElementById(id).value}
+
+function addPass(){var id='p'+Date.now();S.passes.push({id:id,name:'Neuer Stempelpass',total:10,stamps:{}});S.cur=id;VIEW='pass';render();editPass()}
+function editPass(){var p=cur(),ln=[];for(var i=1;i<=p.total;i++)ln.push(nm(p,i));
+  show('<h2 style="font:700 1.1rem Georgia,serif;margin:0">Stempelpass bearbeiten</h2><label for="f_n">Name</label><input id="f_n" value="'+esc(p.name)+'"><label for="f_t">Anzahl Stempelstellen</label><input id="f_t" type="number" min="1" max="1000" value="'+p.total+'"><label for="f_l">Stempelstellen / Orte (eine pro Zeile, Zeile 1 = Nr. 1)</label><textarea id="f_l" spellcheck="false" style="font:.9rem/1.4 system-ui,sans-serif;min-height:150px">'+'\n'+esc(ln.join('\n'))+'</textarea><p class="hint">Hier legst du Stempelstellen vorab an. Sie gelten erst als gestempelt, wenn du sie im Pass als gestempelt einträgst.</p><div class="row"><button class="btn" onclick="savePass()">Speichern</button><button class="btn ghost" onclick="panel()">Abbrechen</button>'+(S.passes.length>1?'<button class="btn del" onclick="delPass()">Pass löschen</button>':'')+'</div>');
+  document.getElementById('f_n').focus()}
+function savePass(){
+  var p=cur(),t=parseInt(v('f_t'),10),L=v('f_l').replace(/\r/g,'').split('\n').map(function(x){return x.trim()}),last=0,i;
+  for(i=0;i<L.length;i++)if(L[i])last=i+1;
+  p.name=v('f_n').trim()||p.name;
+  if(!(t>=1&&t<=1000))t=p.total;
+  if(t===p.total&&last>t)t=Math.min(last,1000);
+  p.total=t;
+  for(i=1;i<=t;i++)setSpot(p,i,L[i-1]||'');
+  panel();render()}
+function delPass(){var p=cur();show('<p style="margin:0">„'+esc(p.name)+'“ mit '+plural(keys(p).length,'Stempel','Stempeln')+' wirklich löschen?</p><div class="row"><button class="btn del" onclick="doDel()">Ja, löschen</button><button class="btn ghost" onclick="panel()">Abbrechen</button></div>')}
+function doDel(){var id=S.cur;S.passes=S.passes.filter(function(p){return p.id!==id});S.cur=S.passes[0].id;VIEW='home';panel();render()}
+
+function openHelp(){
+  var sec=function(t,l){return'<details><summary>'+t+'</summary><ul style="padding-left:1.2em;margin:0 0 10px">'+l.map(function(x){return'<li style="margin-bottom:6px">'+x+'</li>'}).join('')+'</ul></details>'};
+  show('<h2 style="font:700 1.1rem Georgia,serif;margin:0">Hilfe <span class="hint">'+VERSION+'</span></h2>'
+  +'<h3 class="sub">Schnellstart</h3><ol style="padding-left:1.3em;margin:0 0 10px"><li>Auf der Startseite einen Pass antippen.</li><li>Ein Stempelfeld antippen.</li><li>Datum prüfen und „Als gestempelt eintragen“ wählen.</li><li>Ab und zu unter „Daten sichern / übertragen“ eine Sicherung speichern.</li></ol><p class="hint">Alle allgemeinen Funktionen (in meiner Nähe, Stempeltour, neuer Pass, Sicherung, Hilfe) findest du oben rechts im Menü mit den drei Balken.</p>'
+  +sec('Stempel eintragen',[
+    'Das Datum steht auf heute. Du kannst es tippen (z. B. 030324) oder „Heute“ und „Gestern“ wählen.',
+    'Ändern oder entfernen: das gestempelte Feld antippen.',
+    '„Nur Stelle speichern“ legt Name und Ort an, ohne den Stempel als erhalten zu markieren.',
+    '„Aus Foto importieren“ liest Nummern und Daten aus einem Foto deines Hefts. Das Foto geht zur Auswertung an Claude. Prüfe die Liste vor dem Übernehmen.',
+    'Mit „Alle“, „Offen“ und „Gestempelt“ filterst du die Felder.'])
+  +sec('Pässe verwalten',[
+    '„☆ Favorit“ setzt einen Pass nach oben, ▲ und ▼ ändern die Reihenfolge.',
+    '„Ausblenden“ versteckt einen Pass, ohne Daten zu löschen. Zurück holst du ihn unter „Ausgeblendete Pässe“.',
+    '„+ Neuer Pass“ legt einen eigenen Pass an. Unter „Pass bearbeiten“ änderst du Name, Anzahl und die Liste der Stellen (eine pro Zeile).'])
+  +sec('Zählen und Abzeichen',[
+    'Oben steht die Zahl aller Stempel, bei jedem Pass „x von y“.',
+    'Das 🏅 zeigt dein erreichtes Abzeichen. Im Pass antippen, um alle Stufen zu sehen. Das Abzeichen selbst holst du an der jeweiligen Ausgabestelle. Angaben ohne Gewähr, maßgeblich ist dein Heft.'])
+  +sec('Karten und in der Nähe',[
+    'Im Fenster einer Stelle wählst du die „Karten-App“. Google Maps, Apple Karten und Mapy.com öffnen direkt.',
+    '„KML exportieren“ im Pass speichert die Stellen (passend zum Filter) als Datei mit der Endung .kml.txt. Lösche beim Umbenennen das „.txt“ und öffne sie in deiner Karten-App.',
+    'Bei Maps.Me, Organic Maps und anderen Apps werden die Koordinaten kopiert. Füge sie dort in die Suche ein.',
+    '„In meiner Nähe“ zeigt die 5 nächsten Stellen, gestempelt oder offen. Geht „Standort ermitteln“ nicht, kopiere deinen Standort in der Karten-App und füge ihn ein.',
+    'Meldet der Browser „Link konnte nicht geöffnet werden“, nutze „Karten-Link kopieren“ und füge den Link in die Adresszeile ein.',
+    '„Eigene Koordinaten“ überschreibt einen ungenauen Punkt. Nicht jede Stelle hat Koordinaten.'])
+  +sec('Stempeltour',[
+    'Bei einer Stelle „Zur Tour“ wählen oder in der Stempeltour Nummern eingeben. Bis zu 10 Stellen, auch aus verschiedenen Pässen.',
+    'Unter „Start und Ziel“ trägst du Parkplatz oder Bahnhof als Koordinaten ein. „Ziel = Start“ ergibt eine Rundtour.',
+    '„Reihenfolge optimieren“ sortiert nach Luftlinie.',
+    'Die ganze Route öffnet sich in Google Maps oder Mapy.com. Manche Geräte übernehmen bei Google nur 3 Zwischenziele.'])
+  +sec('Sichern und übertragen',[
+    'Deine Daten liegen nur in diesem Browser auf diesem Gerät. Ohne Sicherung sind sie beim Löschen der Browserdaten weg.',
+    '„Sicherung speichern“ legt die Datei JJJJ-MM-TT_backup_stempelbuch.json an. „Sicherungsdatei wählen“ stellt sie wieder her und ersetzt alle aktuellen Daten.',
+    '„Vorlage exportieren“ gibt Pässe und Stellen ohne Stempel weiter. „Vorlage laden“ fügt nur neue Pässe hinzu.',
+    '„Namen aus Grundversion übernehmen“ ergänzt fehlende Namen in Standardpässen.',
+    '„Auf Grundversion zurücksetzen“ löscht alle eigenen Einträge. Vorher sichern!'])
+  +sec('Rückmeldung geben',[
+    'Schick der Person, von der du das Stempelbuch hast: Was wolltest du tun, was ist passiert, welches Handy (Android oder iPhone), am besten mit Screenshot.',
+    'Nenne die Version '+VERSION+'.'])
+  +'<details><summary>Versionsverlauf</summary>'+vlog()+'</details>'
+  +'<div class="row"><button class="btn ghost" onclick="panel()">Schließen</button></div>')}
+var SMP=null,SMPL=null,PH=[];
+async function initSample(){try{if(window.claude&&claude.use){SMP=await claude.use('sample');if(SMP&&SMP.limits)SMPL=await SMP.limits()}}catch(e){SMP=null}}
+function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function pd(s){s=String(s||'').trim();var a=s.split(/\D+/).filter(Boolean),t=new Date(),d,m,y;
+  if(/^\d+$/.test(s)&&(s.length===6||s.length===8))a=[s.slice(0,2),s.slice(2,4),s.slice(4)];
+  if(a.length<2||a.length>3)return'';
+  d=+a[0];m=+a[1];y=a.length===3?+a[2]:t.getFullYear();if(y<100)y+=2000;
+  var x=new Date(y,m-1,d);if(x.getFullYear()!==y||x.getMonth()!==m-1||x.getDate()!==d)return'';
+  return iso(x)}
+function dfmt(el,e){if(e&&e.inputType&&e.inputType.indexOf('delete')===0)return;var x=el.value;if(/^\d{2}$/.test(x)||/^\d{2}\.\d{2}$/.test(x))el.value=x+'.'}
+function setD(n){var d=new Date();d.setDate(d.getDate()-n);document.getElementById('f_dt').value=fd(iso(d))}
+function errTxt(c){return{not_granted:'Die Nutzung von Claude wurde nicht erlaubt. Der Foto-Import ist deshalb nicht möglich.',rate_limited:'Zu viele Anfragen oder Nutzungslimit erreicht. Bitte später erneut versuchen.',image_rejected:'Das Foto wurde abgelehnt (zu groß, falsches Format oder nicht lesbar). Bitte ein anderes Foto wählen.',invalid_json:'Die Auswertung hat kein lesbares Ergebnis geliefert. Bitte erneut versuchen, am besten mit einem schärferen Foto.',empty_completion:'Die Auswertung hat kein Ergebnis geliefert. Bitte erneut versuchen.',refused:'Die Auswertung wurde abgelehnt. Bitte ein anderes Foto versuchen.',cancelled:''}[c]||'Die Auswertung ist fehlgeschlagen. Bitte später erneut versuchen.'}
+var VERSION='V1.5',LOG=[
+['V1.5','29.12.2026','Betrieb als eigene Webseite außerhalb von Claude: Dateien werden direkt heruntergeladen (KML ohne Umbenennen). Hinweis, wenn nur die Datei geöffnet wird.'],
+['V1.4','29.12.2026','KML-Export je Pass (alle, offene oder gestempelte Stellen). Rennsteig-Schwarzatal in Hellblau.'],
+['V1.3','29.12.2026','Nach erstem Testfeedback: Warnung, wenn der Browser nichts speichert, Speicher-Anzeige unter „Daten sichern“, Karten- und Routen-Link zum Kopieren.'],
+['V1.2','28.12.2026','Eigene Farben je Pass: Sonderhefte in den Heftfarben (Blau, Orange, Rot), übrige Pässe in Abstufungen und passend zu den Pins.'],
+['V1.1','28.12.2026','Allgemeine Funktionen in ein Menü mit drei Balken oben rechts verschoben. Startseite und Passübersicht sind dadurch aufgeräumter.'],
+['V1.0','27.12.2026','Erste Testversion für weitere Nutzer, mit neu gegliederter Hilfe und Schnellstart. Rückmeldungen fließen ab V1.1 ein.'],
+['V0.41','27.12.2026','Koordinaten kopieren überarbeitet (alle Pässe): zweiter Kopierweg, Rückmeldung direkt am Button und Feld zum manuellen Kopieren.'],
+['V0.40','27.12.2026','In meiner Nähe: die 5 nächsten Stempelstellen mit Entfernung und Status. QR-Wanderstempel Rennsteig-Schwarzatal ausgeblendet (vorgemerkt für V1.x).'],
+['V0.39','26.12.2026','Neuer Pass QR-Wanderstempel Rennsteig-Schwarzatal mit 20 bisher gefundenen Stellen, 12 davon mit Koordinaten.'],
+['V0.38','26.12.2026','Pins bei vollständigem Heft: beide Pässe Sächsische Schweiz, Huy-Stempel und Talsperren.'],
+['V0.37','26.12.2026','Abzeichen Rhön (13 Stempel) und Eichsfeld (16 Stempel) ergänzt.'],
+['V0.36','26.12.2026','Abzeichen für Naturschätze, Brotterode-Trusetal (Karlchen) und NougaTour (Haselnuss-Pin). Hinweise zu den Abzeichen der Sonderhefte Rhön und Eichsfeld.'],
+['V0.35','26.12.2026','„Wanderkaiser Sorge“ ist der Stempel „Wanderkaiser Wipper I.“ in Elend: Einträge zusammengeführt. Steinbruch Kleiner Birkenkopf rückt auf Nr. 193.'],
+['V0.34','26.12.2026','HWN Sonderstempel Nr. 192 Walpurgis Schierke: Kurpark Schierke als Standort, Stempel nur am 30.04.'],
+['V0.33','26.12.2026','HWN Sonderstempel: Koordinaten für Schloss Heringen und Urwaldstieg, neue Standorte ergänzt. Neue Pässe Huy-Stempel (20) und Talsperren (Sonderheft).'],
+['V0.32','26.12.2026','Touringen - Sonderstempel: Saalfelder Feengrotten (Nr. 9) und Der Schiefe Turm von Bad Frankenhausen (Nr. 10) mit Koordinaten ergänzt.'],
+['V0.31','25.12.2026','Abzeichen für Harzer Wandernadel, Bad Tabarzer Wandernadel und Bayern Entdecker.'],
+['V0.30','25.12.2026','Erfolgsstufen (Wanderabzeichen) für den Touringen - Stempelpass: erreichtes Abzeichen auf der Startseite und im Pass, mit allen 11 Stufen.'],
+['V0.29','25.12.2026','Die beiden HWN-Sonderstempel-Pässe sind zu „HWN Sonderstempel“ (194 Stellen) zusammengeführt. Vorhandene Stempel wurden übertragen.'],
+['V0.28','25.12.2026','Neuer Pass „HWN Sonderstempel - Verzeichnis“ mit 190 Standorten (GPX-Stand 10.11.2026). Koordinaten für 11 Stellen im Pass HWN Sonderstempel.'],
+['V0.27','25.12.2026','Bayern Entdecker Nr. 1: Testeintrag „Test“ durch „Nationalpark Berchtesgaden“ ersetzt.'],
+['V0.26','24.12.2026','Koordinaten für NougaTour Schmalkalden (4 Stellen) aus dem Maps.Me-Export.'],
+['V0.25','24.12.2026','Koordinaten für Stempelpass Brotterode-Trusetal (8) und Stempelpass Sächsische Schweiz (10) aus dem Maps.Me-Export.'],
+['V0.24','24.12.2026','Wanderpass Sächsische Schweiz: alle 26 Stempelstellen mit Tourname, Stempelort, Tourlänge und Koordinaten (laut Google Maps).'],
+['V0.23','24.12.2026','Bayern Entdecker: Koordinaten und Lagebeschreibungen für alle 55 Stationen (Maps.Me-Export), weitere Standorte bei Nr. 5, 6, 19 und 28.'],
+['V0.22','24.12.2026','Bad Tabarzer Wandernadel: alle 24 Stempelstellen mit Namen und Koordinaten (KML-Datei).'],
+['V0.21','24.12.2026','Harzer Wandernadel: alle 222 Stempelstellen mit Namen und Koordinaten (Datei HWN_2021_11_15.kml).'],
+['V0.20','24.12.2026','Stempeltour mit eigenem Start- und Zielpunkt (Rundtour oder getrennt, z. B. Parkplatz oder Bahnhöfe), Suche nach Parkplatz und Bahnhof, Sortierung berücksichtigt Start und Ziel.'],
+['V0.19','24.12.2026','Maps.Me, Organic Maps und andere Apps: Koordinaten kopieren statt Direktlink, weil die Claude-App diese Links sperrt.'],
+['V0.18','23.12.2026','Karten-App wählbar: Google Maps, Mapy.com, Maps.Me, Organic Maps, Apple Karten oder andere App. Tour-Route für Google Maps und Mapy.com.'],
+['V0.17','23.12.2026','Stempeltour: bis zu 10 Stellen sammeln, sortieren und als Route in Google Maps öffnen (zu Fuß, Fahrrad, Auto) oder als Text kopieren.'],
+['V0.16','23.12.2026','Eigene Koordinaten je Stempelstelle (auch für Pässe ohne Koordinatenliste). Sie gelten für „In Maps öffnen“ und „In der Nähe“ und werden mit Sicherung und Vorlage gespeichert.'],
+['V0.15','23.12.2026','Karten: Koordinaten für alle 430 Touringen-Stempelstellen aus der offiziellen Liste (Stand 26.02.2024). Zwei Tippfehler der Liste korrigiert (Nr. 215 und 426).'],
+['V0.14','17.12.2026','Testphase Karten: im Fenster einer Stempelstelle „In Maps öffnen“, „In der Nähe“ (offene Stellen nach Luftlinie) und „Koordinaten kopieren“. Zunächst für Touringen Nr. 1–47 und die drei Sondereditionen.'],
+['V0.13','17.12.2026','Neue Funktion „Namen aus Grundversion übernehmen“: ergänzt fehlende Stempelstellen-Namen (und bei Bedarf die Anzahl der Felder) in vorhandenen Standardpässen, ohne Stempel oder eigene Einträge zu ändern. Mit Vorschau vor dem Übernehmen.'],
+['V0.12','17.12.2026','Bayern Entdecker: alle 55 Stempelstationen von naturerlebnis.bayern.de mit Namen und Regierungsbezirk in der Grundversion (vorher 50 Felder, 3 Namen).'],
+['V0.11','17.12.2026','Weitere Standardpässe mit Stempelstellen-Namen aus deiner Sicherung: Touringen - Sonderstempel, Brotterode-Trusetal, Bad Tabarzer Wandernadel, NougaTour Schmalkalden, Bayern Entdecker, Harzer Wandernadel, HWN Sonderstempel und Stempelpass Sächsische Schweiz. Der Touringen-Hauptpass heißt jetzt „Touringen - Stempelpass“.'],
+['V0.10','03.12.2026','Zurücksetzen auf die Grundversion unter „Daten sichern / übertragen“, mit Sicherheitsabfrage und Angebot, vorher eine Sicherung zu speichern.'],
+['V0.9','03.12.2026','Drei neue Standardpässe in der Grundversion: Touringen Sonderedition Eichsfeld (16 Stellen), Familienwanderwege Rhön (13) und Naturschätze (8), jeweils mit Bezeichnungen. Sie stehen unter den Touringen-Pässen.'],
+['V0.8','03.12.2026','Grundversion enthält jetzt die Standardpässe: Touringen Stempelpass (430 Stellen) und Wanderpass Sächsische Schweiz (26 Felder, Bonusstempel Sebnitz benannt). Touringen-Pässe stehen standardmäßig oben. Pässe lassen sich aus- und wieder einblenden.'],
+['V0.7','03.12.2026','Reihenfolge der Pässe mit ▲ und ▼ ändern. Pass als Favorit markieren: Favoriten stehen automatisch ganz oben.'],
+['V0.6','03.12.2026','Vorlage laden prüft, ob ein Pass mit gleichem Namen schon vorhanden ist, und fügt nur neue Pässe hinzu. Vorhandene werden in der Vorschau als übersprungen angezeigt.'],
+['V0.5','03.12.2026','Vorlage exportieren: alle Pässe mit Stempelstellen und Namen, ohne Stempel, Daten und Notizen (Datei JJJJ-MM-TT_vorlage_stempelbuch.json). Vorlage laden fügt die Pässe als neue, leere Pässe hinzu.'],
+['V0.4','03.12.2026','Sicherung als Datei (JJJJ-MM-TT_backup_stempelbuch.json) mit Wiederherstellung per Dateiauswahl und Vorschau. Stempelstellen vorab anlegen, ohne sie als gestempelt zu markieren, auch als Liste unter „Pass bearbeiten“. Versionsverlauf in der Hilfe.'],
+['V0.3','','Foto-Import (Galerie und Kamera) mit Prüfliste. Chronik und „Zuletzt gestempelt“ aufklappbar. Buttons über den Stempelfeldern. Eingabefenster als Sheet.'],
+['V0.2','','Alle 430 Touringen-Stempelstellen mit Namen. Startseite mit Pass-Übersicht. Filter Alle/Offen/Gestempelt. Datum per Texteingabe. Hilfe.'],
+['V0.1','','Erste Fassung: Stämpel eintragen und zählen, mehrere Pässe, Chronik, Sicherung als Text.']];
+function vlog(){return LOG.map(function(x){return'<div style="margin:8px 0"><b>'+x[0]+'</b>'+(x[1]?' <span class="hint">'+x[1]+'</span>':'')+'<div style="font-size:.92rem">'+esc(x[2])+'</div></div>'}).join('')+'<p class="hint">Jede neue Änderung erhält die nächste Versionsnummer (V1.1, V1.2 …). V0.1 bis V0.3 sind rückwirkend zusammengefasst.</p>'}
+var PF=[],INIT=null;
+async function shrink(file){
+  try{
+    var bm=await createImageBitmap(file),r=Math.min(1,2000/Math.max(bm.width,bm.height)),w=Math.round(bm.width*r),h=Math.round(bm.height*r);
+    var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bm,0,0,w,h);
+    var t=document.createElement('canvas'),k=96/Math.max(w,h);t.width=Math.max(1,Math.round(w*k));t.height=Math.max(1,Math.round(h*k));t.getContext('2d').drawImage(c,0,0,t.width,t.height);
+    if(bm.close)bm.close();
+    var blob=await new Promise(function(res){c.toBlob(res,'image/jpeg',.9)});
+    return blob?{blob:blob,thumb:t.toDataURL('image/jpeg',.7)}:null;
+  }catch(e){return null}
+}
+async function pickPhotos(el){
+  var list=Array.prototype.slice.call(el.files||[]);
+  if(!list.length)return;
+  var max=(SMPL&&SMPL.images&&SMPL.images.maxCount)||4,cut=false;
+  msg('Foto wird vorbereitet …');
+  for(var i=0;i<list.length;i++){
+    if(PF.length>=max){cut=true;break}
+    var r=await shrink(list[i]);
+    PF.push(r||{blob:list[i],thumb:''});
+  }
+  try{el.value=''}catch(e){}
+  showSel();
+  msg(plural(PF.length,'Foto','Fotos')+' ausgewählt'+(cut?' (mehr als '+max+' Fotos sind pro Auswertung nicht möglich)':'')+'. Weitere Fotos kannst du hinzufügen, sonst „Foto auswerten“ tippen.');
+}
+function showSel(){
+  var el=document.getElementById('ph_sel');if(!el)return;
+  el.innerHTML=PF.map(function(x,i){return'<div>'+(x.thumb?'<img src="'+x.thumb+'" alt="Foto '+(i+1)+'">':'<div class="empty">Foto '+(i+1)+'</div>')+'<button class="chip" style="margin-top:4px;padding:2px 10px" onclick="rmPhoto('+i+')">Entfernen</button></div>'}).join('');
+  el.className=PF.length?'thumbs':'';
+}
+var CAM=null;
+async function openCam(){
+  var box=document.getElementById('cam');
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;
+    CAM=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+  }catch(e){CAM=null;msg('Die Kamera lässt sich in dieser Ansicht nicht direkt öffnen. Mache das Foto in der Kamera-App deines Geräts und wähle es dann bei „Aus Galerie wählen“ aus.');return}
+  box.innerHTML='<video id="cam_v" autoplay playsinline muted style="width:100%;border-radius:10px;background:#000"></video><div class="row"><button class="btn" onclick="snap()">Aufnehmen</button><button class="btn ghost" onclick="stopCam()">Kamera schließen</button></div>';
+  var vd=document.getElementById('cam_v');vd.srcObject=CAM;
+  try{await vd.play()}catch(e){}
+  msg('Kamera bereit. Halte die Stempelseite ruhig und gut beleuchtet ins Bild.');
+}
+function stopCam(){if(CAM){CAM.getTracks().forEach(function(t){t.stop()});CAM=null}var b=document.getElementById('cam');if(b)b.innerHTML=''}
+async function snap(){
+  var vd=document.getElementById('cam_v'),max=(SMPL&&SMPL.images&&SMPL.images.maxCount)||4;
+  if(!vd||!vd.videoWidth){msg('Die Kamera ist noch nicht bereit.');return}
+  if(PF.length>=max){msg('Mehr als '+max+' Fotos sind pro Auswertung nicht möglich.');return}
+  var c=document.createElement('canvas');c.width=vd.videoWidth;c.height=vd.videoHeight;c.getContext('2d').drawImage(vd,0,0);
+  var blob=await new Promise(function(res){c.toBlob(res,'image/jpeg',.92)});
+  if(!blob){msg('Die Aufnahme ist fehlgeschlagen. Bitte erneut versuchen.');return}
+  PF.push((await shrink(blob))||{blob:blob,thumb:''});
+  showSel();
+  msg(plural(PF.length,'Foto','Fotos')+' ausgewählt. Weitere Fotos kannst du hinzufügen, sonst „Foto auswerten“ tippen.');
+}
+function rmPhoto(i){PF.splice(i,1);showSel();msg(PF.length?plural(PF.length,'Foto','Fotos')+' ausgewählt.':'')}
+function openPhoto(){
+  show('<h2 style="font:700 1.1rem Georgia,serif;margin:0">Stempel aus Foto importieren</h2><p style="margin:8px 0 0;color:var(--mute);font-size:.9rem">Fotografiere die Stempelseite deines Hefts, gut beleuchtet und scharf, mit lesbaren Stempelnummern und Daten. Claude liest Nummer und Datum aus, du prüfst das Ergebnis, bevor etwas übernommen wird. Das Foto wird zur Auswertung an Claude gesendet.</p><div class="row"><label class="btn ghost" for="f_ph">Aus Galerie wählen</label><button class="btn ghost" onclick="openCam()">Foto aufnehmen</button></div><input class="vh" id="f_ph" type="file" accept="image/*" onchange="pickPhotos(this)"><div id="cam" style="margin-top:10px"></div><div id="ph_sel" style="margin-top:10px"></div><div class="row"><button class="btn" id="b_ph" onclick="readPhotos()">Foto auswerten</button><button class="btn ghost" onclick="panel()">Abbrechen</button></div><p class="msg" id="msg" role="status"></p><div id="ph_res"></div>');
+  PF=[];
+}
+async function readPhotos(){
+  await INIT;
+  if(!PF.length){msg('Bitte zuerst ein Foto auswählen.');return}
+  if(!SMP||!SMPL||!SMPL.images){msg('Der Foto-Import ist in dieser Ansicht nicht verfügbar. Öffne das Stempelbuch in Claude (App oder claude.ai).');return}
+  var files=PF.map(function(x){return x.blob}),p=cur(),b=document.getElementById('b_ph');
+  b.disabled=true;document.getElementById('ph_res').innerHTML='';msg('Claude liest die Stempel aus. Das kann bis zu einer Minute dauern.');
+  var prompt='Du liest Stempel aus Fotos eines Stempelhefts (Stempelpass „'+p.name+'“ mit den Stempelstellen 1 bis '+p.total+'). Jeder Stempel ist ein Abdruck mit "NR." und einer großen Stempelnummer. Daneben oder darunter steht meist ein handschriftliches Datum im Format TT.MM.JJJJ. Das Foto kann gedreht sein. Kleine gedruckte Beschriftungen wie "Nr. 4" am Feldrand sind Feldnummern und kein Stempel. Zähle nur Felder mit sichtbarem Stempelabdruck. Antworte NUR mit einem JSON-Array, ohne Text und ohne Markdown, z. B. [{"nr":4,"datum":"2024-02-25"}]. nr ist die Nummer im Stempelabdruck (zwischen 1 und '+p.total+'). datum steht im Format JJJJ-MM-TT, oder null, wenn kein Datum lesbar oder eine Ziffer unsicher ist. Rate nicht. Bei mehreren Fotos fasse alle Stempel zusammen.';
+  try{showRes(await SMP.json(prompt,{images:files,modelTier:'default',cache:false}))}
+  catch(e){msg(errTxt(e&&e.code))}
+  b.disabled=false;
+}
+function showRes(r){
+  var p=cur(),m={};
+  (Array.isArray(r)?r:[]).forEach(function(x){var n=parseInt(x&&x.nr,10);if(n>=1&&n<=p.total)m[n]=/^\d{4}-\d{2}-\d{2}$/.test((x&&x.datum)||'')?x.datum:''});
+  PH=Object.keys(m).map(Number).sort(function(a,b){return a-b});
+  var el=document.getElementById('ph_res');
+  if(!PH.length){el.innerHTML='';msg('Es wurden keine Stempel erkannt. Versuche ein schärferes, besser beleuchtetes Foto.');return}
+  msg(plural(PH.length,'Stempel','Stempel')+' erkannt. Bitte prüfen und Daten bei Bedarf korrigieren.');
+  el.innerHTML='<div style="margin-top:10px">'+PH.map(function(n){var ex=p.stamps[n];return'<div class="prow"><input type="checkbox" id="c_'+n+'" checked aria-label="Stempel '+n+' übernehmen"><div class="pn"><b>'+n+'</b> '+esc(nm(p,n))+(ex?'<div class="m">bereits eingetragen'+(ex.date?' ('+fd(ex.date)+')':'')+', wird überschrieben</div>':'')+'</div><input class="dt" id="d_'+n+'" inputmode="numeric" placeholder="TT.MM.JJJJ" maxlength="10" value="'+esc(fd(m[n]))+'" aria-label="Datum Stempel '+n+'" oninput="dfmt(this,event)"></div>'}).join('')+'</div><div class="row"><button class="btn" onclick="applyPhoto()">Ausgewählte übernehmen</button></div>';
+}
+function applyPhoto(){
+  var p=cur(),todo=[];
+  for(var i=0;i<PH.length;i++){var n=PH[i],cb=document.getElementById('c_'+n);if(!cb||!cb.checked)continue;var raw=v('d_'+n).trim(),d=raw?pd(raw):'';if(raw&&!d){msg('Ungültiges Datum bei Nr. '+n+'. Bitte als TT.MM.JJJJ eingeben.');return}todo.push([n,d])}
+  if(!todo.length){msg('Es ist kein Stempel ausgewählt.');return}
+  todo.forEach(function(t){var o=p.stamps[t[0]]||{};p.stamps[t[0]]={place:o.place||nm(p,t[0]),date:t[1],note:o.note||''}});
+  panel();render();
+}
+function csv(){var out=['Pass;Nr;Ort;Datum;Notiz'];S.passes.forEach(function(p){keys(p).forEach(function(k){var s=p.stamps[k];out.push([p.name,k,s.place,fd(s.date),s.note].map(function(x){return'"'+String(x==null?'':x).replace(/"/g,'""')+'"'}).join(';'))})});return out.join('\n')}
+function openData(){
+  show('<h2 style="font:700 1.1rem Georgia,serif;margin:0">Sichern und wiederherstellen</h2><p class="msg" id="msg" role="status"></p><p class="hint">'+storeInfo()+'</p><h3 class="sub">Sichern</h3><p class="hint">Dateiname: <b>'+bkName()+'.json</b></p><div class="row"><button class="btn" onclick="doBackup()">Sicherung speichern</button>'+(window.showDirectoryPicker?'<button class="btn ghost" onclick="pickDir()">Ordner wählen</button>':'')+'<button class="btn ghost" onclick="doCsv()">Tabelle (CSV) speichern</button></div><p class="hint" id="dir_lbl"></p><h3 class="sub">Vorlage für andere Nutzer</h3><p class="hint">Exportiert alle Pässe mit Stempelstellen und Namen, aber ohne Stempel, Daten und Notizen. Dateiname: <b>'+iso(new Date())+'_vorlage_stempelbuch.json</b></p><div class="row"><button class="btn ghost" onclick="doTpl()">Vorlage exportieren</button><label class="btn ghost" for="f_tp">Vorlage laden</label></div><input class="vh" id="f_tp" type="file" onchange="pickTpl(this)"><div id="tp_box"></div><h3 class="sub">Namen aktualisieren</h3><p class="hint">Ergänzt fehlende Stempelstellen-Namen in deinen Pässen aus der Grundversion. Vorhandene Namen, Stempel und Einträge bleiben unverändert.</p><div class="row"><button class="btn ghost" onclick="planNames()">Namen aus Grundversion übernehmen</button></div><div id="nm_box"></div><h3 class="sub">Wiederherstellen</h3><div class="row" style="margin-top:6px"><label class="btn ghost" for="f_rs">Sicherungsdatei wählen</label></div><input class="vh" id="f_rs" type="file" onchange="pickRestore(this)"><div id="dir_box"></div><div id="rs_box"></div><details id="fb_d" style="margin-top:14px"><summary>Notlösung: Text kopieren / einfügen</summary><textarea id="f_j" spellcheck="false">'+esc(bkJson())+'</textarea><div class="row"><button class="btn ghost" onclick="copyTxt(bkJson())">Sicherung kopieren</button><button class="btn ghost" onclick="imp()">Aus Text wiederherstellen</button></div></details><h3 class="sub">Zurücksetzen</h3><p class="hint">Setzt das Stempelbuch auf die Grundversion zurück. Alle eigenen Stempel, Einträge, Reihenfolge und Favoriten werden gelöscht. Mach vorher eine Sicherung.</p><div class="row"><button class="btn del" onclick="askReset()">Auf Grundversion zurücksetzen</button></div><div id="rst_box"></div><div class="row"><button class="btn ghost" onclick="panel()">Schließen</button></div>');
+  lblDir();
+}
+function msg(t){var m=document.getElementById('msg');if(m)m.textContent=t}
+var DL=null,DIR=null,RS=null,INITD=null;
+async function initDl(){try{if(window.claude&&claude.use)DL=await claude.use('downloads')}catch(e){DL=null}}
+function bkName(){return iso(new Date())+'_backup_stempelbuch'}
+function bkJson(){return JSON.stringify({format:'stempelbuch-backup',version:1,created:new Date().toISOString(),state:S})}
+function parseBk(t){var j=JSON.parse(t),st=j&&j.state?j.state:j;if(!st||!Array.isArray(st.passes)||!st.passes.length)throw 0;
+  st.passes.forEach(function(p,i){p.id=String(p.id||'p'+i);p.name=String(p.name||'Pass');p.total=Math.min(1000,Math.max(1,parseInt(p.total,10)||10));if(!p.stamps||typeof p.stamps!=='object')p.stamps={};if(p.spots&&typeof p.spots!=='object')delete p.spots});
+  if(!Array.isArray(st.seeded))st.seeded=st.seed?['wps']:[];st.cur=String(st.cur||st.passes[0].id);return{st:st,created:String(j.created||'')}}
+function namePlan(){
+  var out=[];
+  S.passes.forEach(function(p){
+    var b=BUILTIN.find(function(x){return x.id===p.id||pn(x.name)===pn(p.name)});
+    if(!b)return;
+    var add=[],i,c;
+    for(i=1;i<=b.total;i++){c=p.spots&&p.spots[i];if((c==null||c==='')&&b.spots[i])add.push(i)}
+    var grow=b.total>p.total?b.total:0;
+    if(add.length||grow)out.push({p:p,b:b,add:add,grow:grow});
+  });
+  return out;
+}
+function planNames(){
+  var box=document.getElementById('nm_box'),pl=namePlan();if(!box)return;
+  box.innerHTML=pl.length?'<div class="card" style="margin:10px 0 0;background:var(--bg)"><b>Das wird ergänzt</b>'+pl.map(function(x){return'<div class="hint">'+esc(x.p.name)+': '+plural(x.add.length,'Name','Namen')+(x.grow?', Felder von '+x.p.total+' auf '+x.grow:'')+'</div>'}).join('')+'<div class="row"><button class="btn" onclick="applyNames()">Jetzt übernehmen</button></div></div>':'<p class="hint">Alles aktuell. Es gibt nichts zu ergänzen.</p>';
+}
+function applyNames(){
+  var pl=namePlan(),nn=0;
+  pl.forEach(function(x){if(x.grow)x.p.total=x.grow;if(!x.p.spots)x.p.spots={};x.add.forEach(function(i){x.p.spots[i]=x.b.spots[i];nn++})});
+  var box=document.getElementById('nm_box');if(box)box.innerHTML='';
+  render();
+  msg(plural(nn,'Name','Namen')+' in '+plural(pl.length,'Pass','Pässen')+' ergänzt.');
+}
+var GEO={
+t430:'50.84094,10.38172;50.86696,10.36158;50.87431,10.35398;50.89454,10.35495;50.892321,10.361599;50.88097,10.338099;50.948374,10.321658;50.94182,10.31262;50.85053,10.37696;50.85945,10.39225;50.83026,10.34757;50.8989,10.2842;50.91063,10.24414;50.9518,10.14666;50.90779,10.33371;50.91428,10.33887;50.90497,10.35609;50.8948,10.40323;50.89288,10.43195;50.91179,10.39834;50.94558,10.2913;50.83656,10.12949;50.63996,10.09112;50.81745,10.362;50.93864,10.01837;50.99395,10.17236;51.10999,10.18757;51.06928,10.25486;51.05129,10.2448;51.14245,10.22699;51.0984,10.50703;51.0946,10.51058;51.09931,10.50949;51.05104,10.40255;51.05275,10.41117;51.05131,10.40173;51.02908,10.45957;51.03009,10.45493;51.03159,10.46102;51.10256,10.4471;51.108132,10.445929;51.11057,10.45378;51.15543,10.84001;51.2134,10.2145;51.1634,10.44757;51.250886,10.568625;50.94964,10.70083;51.20299,10.43137;51.1079,10.64866;51.17933,10.71233;51.16504,10.75892;50.77664,11.4911;50.76903,11.57835;50.80456,11.61126;50.68619,10.62882;50.68186,10.63606;50.69394,10.61713;50.73367,10.57141;50.73347,10.58174;50.72758,10.57159;50.69677,10.64462;50.71208,10.63421;50.69778,10.63402;50.62206,10.78116;50.63675,10.8003;50.64992,10.77089;50.65212,10.79215;50.66617,10.76396;50.65864,10.74351;50.61453,10.68829;50.61939,10.67581;50.62181,10.6671;51.35503,10.11;51.31252,10.09872;51.29973,10.11177;51.30488,10.15406;51.28403,10.20349;51.29118,10.21768;51.27542,10.25217;51.2592,10.24794;51.24994,10.22355;51.25391,10.1761;51.21787,10.15818;51.21469,10.23735;51.2187,10.27519;51.20303,10.25349;51.1758,10.23486;51.150308,10.269793;51.14078,10.23728;51.05912,10.24487;51.05359,10.24465;51.28123,10.19187;51.28808,10.11889;51.29962,10.10277;50.80106,10.02652;50.80411,10.03172;50.77709,10.03807;51.422049,10.667608;51.41336,10.63304;51.405594,10.686732;51.37151,10.87204;51.38951,10.87884;51.42432,10.9288;51.40877,10.70341;51.387288,10.746634;51.37717,10.83358;51.33881,10.85811;51.35896,10.8634;51.35753,10.86989;51.53382,10.78066;51.53991,10.74383;51.53945,10.66385;51.52244,10.89721;51.50914,10.84496;51.4479,10.87728;51.42291,10.86772;51.42593,10.90073;51.30444,11.25536;51.31138,11.28773;51.28912,11.29995;51.28522,11.35045;51.22871,11.35205;51.2793,11.29103;50.6733,11.98566;50.70116,11.99161;50.69158,11.9877;50.64779,11.91913;50.65001,11.93406;50.6653,11.97835;50.97495,10.32025;50.95572,10.34244;50.94314,10.33214;51.36833,11.08682;51.37354,11.07262;51.375526,11.036466;51.38298,11.03155;51.40151,11.0354;51.4198,11.07926;51.4127,11.11138;51.41365,11.12587;51.40553,11.11772;51.37462,11.10399;50.6874,10.87335;50.66652,10.87933;50.63336,10.88521;50.85558,10.503;50.85034,10.50416;50.85636,10.50008;50.86879,10.51479;50.47787,11.02066;50.47417,11.03947;50.46601,11.03845;50.44561,11.00425;50.4579,10.99301;50.39928,11.00237;50.37003,11.00923;50.42661,11.03884;50.4773,11.07098;50.51551,11.00217;50.43751,11.14027;50.43523,11.12621;50.42956,11.12024;50.42639,11.13535;50.42984,11.14578;50.60119,11.1712;50.60378,11.17872;50.59359,11.19552;50.57289,11.2023;50.58347,11.18913;50.63187,11.04164;50.61887,11.02004;50.5853,11.01489;50.60537,11.03701;50.62970,11.06620;50.86292,12.25255;50.88894,12.32498;50.89176,12.33340;50.86817,12.25682;50.86975,12.26621;50.68731,10.73874;50.68969,10.72472;50.69429,10.72006;50.71496,10.72077;50.71216,10.72504;50.70532,10.73406;50.70112,10.73366;50.70007,10.72484;50.70255,10.72271;50.69938,10.71075;50.6947,10.69918;50.68813,10.68858;50.69172,10.70885;50.69514,10.71933;50.899806,11.628938;50.91946,11.62918;50.93898,11.62446;50.95939,11.64948;50.98607,11.67915;50.99385,11.66025;50.94887,11.57507;50.92330,11.55559;50.88508,11.56757;51.09598,11.63121;51.09886,11.63130;51.10510,11.63925;51.1014,11.62897;50.89866,11.28848;50.879303,11.285241;50.89079,11.30165;50.66825,10.68415;50.67986,10.67962;50.68236,10.688;50.67367,10.68652;50.67154,10.68599;50.94283,11.00882;50.95751,11.01032;50.9568,11.01436;51.01072,10.91045;51.25286,11.37288;51.24977,11.37179;51.25866,11.38814;50.623862,11.540215;50.611268,11.568303;50.598824,11.647836;50.593723,11.593757;50.607149,11.548224;50.599148,11.477001;50.572877,10.340211;50.582201,10.31253;50.586416,10.278469;50.593474,10.211931;50.598793,10.17113;50.596778,10.131476;50.493674,10.3182686;50.484591,10.336383;50.540558,10.210891;50.66857,10.20979;50.642254,10.213922;50.655117,10.23009;50.589674,10.27154;50.593481,10.284104;50.60060,10.27473;50.590157,10.233207;50.569349,10.268175;50.583828,10.245269;50.534832,10.479342;50.539449,10.499783;50.530681,10.538877;50.497562,10.536479;50.479611,10.516338;50.486402,10.546618;50.412293,10.592513;50.381144,10.588656;50.578571,10.399927;50.57643,10.39404;50.564931,10.402271;50.52516,11.740356;50.52568,11.72818;50.527889,11.737943;50.802178,10.731282;50.786736,10.720934;50.797784,10.711316;50.813202,10.698876;50.763733,10.720697;50.743034,10.725628;50.761484,10.695872;50.7949,10.7622;50.79193,10.79074;50.78682,10.77888;50.79643,10.78149;50.795667,10.41706;50.794203,10.418104;50.789561,10.414566;50.823548,10.474668;50.833245,10.486489;50.830601,10.469687;51.007925,10.227587;50.974808,10.240855;50.978096,10.246926;50.717517,10.117069;50.725516,10.084217;50.747133,10.116329;50.884375,10.154125;50.88987,10.136659;50.88327,10.14672;50.815659,10.232384;50.826482,10.243298;50.816765,10.264573;50.70169,10.00976;50.70491,10.00527;50.70336,9.99632;50.777373,10.201423;50.744002,10.241569;50.71846,10.18401;50.698383,10.136952;50.692634,10.099649;50.657378,10.070246;50.626839,10.137535;50.58214,10.094612;50.529665,10.066819;50.713293,9.949713;50.705601,9.921974;50.68599,9.944854;50.953774,10.461466;50.961196,10.394998;50.958102,10.449036;50.883296,11.275918;50.869455,11.293415;50.75951,10.56036;50.741934,10.54429;50.759253,10.521644;50.807161,10.615394;50.810101,10.621479;50.817513,10.636537;50.798535,10.568783;50.78808,10.543579;50.788198,10.572805;50.781945,10.62026;50.766259,10.632763;50.787761,10.623332;50.49049,11.266676;50.48676,11.27071;50.481291,11.250492;50.443367,11.150733;50.415168,11.15738;50.379509,11.170819;50.308601,10.76799;50.293948,10.767565;50.292071,10.77081;50.283016,10.727171;50.28236,10.764509;50.289499,10.730578;50.340011,11.119648;50.353643,11.130081;50.333837,11.151119;51.3635,10.266333;51.376361,10.226639;51.365694,10.229222;51.339028,9.940639;51.336361,9.943444;51.327,9.948139;51.482806,10.246167;51.497306,10.384528;50.90236,11.300125;50.89315,11.364627;50.94106,11.36525;50.739014,10.300231;50.729572,10.295317;50.751946,10.311477;50.652255,11.771397;50.660395,11.772596;50.647595,11.772028;50.565092,11.461312;50.562726,11.46067;50.556371,11.464207;50.562038,11.443421;50.561063,11.453803;50.559981,11.456703;50.644129,11.469648;50.637566,11.453609;50.632105,11.439957;51.224275,11.309212;51.212750,11.341442;51.190680,11.409967;51.0278,10.8786;51.0344,10.8464;51.0606,10.7839;51.0586,10.7558;51.0650,10.7250;51.172615,11.430717;51.178395,11.421661;51.18165,11.422567;51.23919,10.91505;51.272849,11.059027;51.270399,11.135813;51.200328,11.062964;51.164842,11.115834;50.702099,10.448926;50.708298,10.438071;50.711901,10.442623;50.72301,10.45735;50.748649,10.47091;50.734856,10.504544;50.512389,10.813637;50.519281,10.795135;50.50332,10.80284;50.516865,10.824532;51.361959,10.148085;51.362801,10.110384;51.360437,10.127045;51.322747,10.186751;51.339714,10.187297;51.352165,10.195731;51.379493,10.168442;51.375471,10.15982;51.370446,10.167377;50.68208,10.64083;50.681326,10.638706;50.684067,10.639097;50.589771,11.34359;50.605671,11.365528;50.611978,11.379527;50.986544,11.720671;50.976433,11.744799;50.982095,11.702001;50.767022,10.915101;50.769126,10.912018;50.7652,10.912484;50.738546,11.488587;50.735859,11.498514;50.73893,11.505391;50.778978,11.356384;50.782654,11.347513;50.778936,11.343565;50.739817,11.3958;50.73515,11.377133;50.732317,11.3796;50.722474,11.416304;50.706105,11.417567;50.696037,11.433772;51.438173,10.54378;51.450156,10.532649;51.432073,10.567281;51.344567,10.468017;50.869044,10.8321272;50.858749,10.876513;50.880697,10.839062;51.003521,11.510872;50.896107,11.352109;50.913287,11.507940',
+se_eichsfeld:'51.430144,10.345039;51.2644193,10.261979;51.453516,10.343267;51.3460461,10.4827175;51.3894853,10.4798947;51.3192903,9.9960889;51.402068,10.457021;51.28535832,9.98671516;51.3344832,10.1174922;51.4827897,10.4152306;51.5105856,10.27170327;51.507919,10.25144001;51.516151,10.327042;51.5207,10.24907846;51.2797997,10.3396442;51.3695125,10.1360467',
+se_rhoen:'50.567535,10.071571;50.657957,10.149068;50.692683,10.099701;50.816785,10.264497;50.704927,10.0052771;50.505485,10.338349;50.572963,10.412467;50.64538,10.440398;50.713309,9.949736;50.744511,10.316401;50.742777,10.202109;50.59217,10.220481;50.818258,10.01743',
+ts_hwn:'51.841649,10.579976;51.830168,10.602774;51.844369,10.611801;51.862128,10.618597;51.851915,10.65457;51.828683,10.63485;51.832148,10.668258;51.819367,10.627917;51.800539,10.615783;51.802643,10.643348;51.784985,10.617923;51.76145,10.569133;51.773564,10.667186;51.754449,10.665652;51.781522,10.693777;51.823497,10.652103;51.772178,10.696563;51.751825,10.63245;51.820367,10.572983;51.750321,10.675045;51.754067,10.680907;51.791016,10.644805;51.807707,10.657793;51.819471,10.670517;51.825275,10.688396;51.817825,10.707885;51.796689,10.711952;51.804942,10.699772;51.804444,10.734722;51.846337,10.663127;51.83003,10.797961;51.827717,10.8129;51.826133,10.84825;51.810017,10.7984;51.815446,10.776631;51.792222,10.780278;51.791039,10.818419;51.773797,10.816767;51.759966,10.801837;51.7511,10.753067;51.738414,10.76719;51.735584,10.805053;51.61864,10.50431;51.705593,10.740894;51.65725,10.648067;51.6936,10.6667;51.65288,10.74871;51.641111,10.756389;51.676602,10.755333;51.661033,10.767211;51.656408,10.797062;51.702753,10.791205;51.709683,10.831133;51.729124,10.880911;51.650442,10.918855;51.71153,10.80097;51.6902,10.98933;51.63841,10.630533;51.80498,10.90977;51.721953,10.89618;51.71355,11.17952;51.743217,10.9193;51.729775,10.923088;51.730033,10.94957;51.737029,10.955671;51.7231,10.966133;51.716917,10.978053;51.71732,11.002226;51.722,10.970133;51.733717,11.0074;51.737242,11.018655;51.730583,11.016833;51.729118,11.057132;51.776902,11.001135;51.737388,10.565887;51.785979,10.967167;51.782747,10.954205;51.787467,10.95635;51.78495,10.923017;51.813862,10.958355;51.817206,10.965836;51.816533,10.948833;51.83771,10.85929;51.826926,10.911301;51.80824,10.72679;51.662,11.3416;51.787333,10.873317;51.7537,10.846217;51.759733,10.850467;51.61714,10.651683;51.890083,10.41905;51.588109,10.826963;51.601267,10.792567;51.606383,10.891933;51.587417,10.791583;51.6077,10.72845;51.632588,10.790963;51.5698,10.837483;51.5566,10.82546;51.553817,10.879717;51.635016,10.4044;51.91484,10.25144;51.88032,10.25558;51.8849,10.238567;51.8258,10.288583;51.876832,10.292047;51.863599,10.290237;51.91484,10.46775;51.912633,10.335717;51.900582,10.382225;51.90652,10.40525;51.860649,10.357317;51.849183,10.2994;51.88848,10.42668;51.640801,10.472213;51.867248,10.474078;51.871833,10.48139;51.868124,10.484678;51.854117,10.467867;51.8791,10.527233;51.87167,10.56647;51.875317,10.592583;51.716267,10.5624;51.84091,10.423471;51.848821,10.382288;51.83702,10.37981;51.797911,10.388881;51.78573,10.37743;51.81926,10.22503;51.819871,10.245202;51.792083,10.275733;51.805944,10.445583;51.803467,10.487833;51.78544,10.46754;51.79024,10.50364;51.787717,10.586417;51.77606,10.351;51.766767,10.355233;51.766317,10.313833;51.746204,10.301477;51.78475,10.286183;51.89504,10.27904;51.72322,10.336262;51.728139,10.403361;51.7771,10.387833;51.7626,10.445733;51.75382,10.39834;51.72311,10.58188;51.795133,10.475667;51.6674,10.430117;51.62885,10.408933;51.643417,10.4426;51.6884,10.47205;51.732237,10.511363;51.72925,10.538067;51.756433,10.618683;51.690714,10.595736;51.638286,10.524952;51.656532,10.554082;51.642256,10.610767;51.63092,10.542708;51.62819,10.58487;51.653267,10.600883;51.623099,10.643258;51.624544,10.657089;51.58073,10.58385;51.58107,10.64591;51.781333,10.58055;51.855683,10.5731;51.865017,10.605317;51.88837,10.33189;51.637033,10.968383;51.63769,11.02274;51.775363,10.719201;51.61185,11.0651;51.632179,11.082955;51.64635,11.114783;51.733633,11.01775;51.668571,11.16581;51.70738,11.25546;51.71611,11.21;51.69141,11.18253;51.717686,11.1309;51.682219,11.095886;51.72378,11.11917;51.716343,11.105578;51.726318,11.080713;51.756031,11.087337;51.684883,11.079283;51.679483,11.065;51.672383,11.0365;51.576886,10.575238;51.60795,11.136717;51.617915,11.08133;51.6609,11.126267;51.684933,11.112317;51.668067,11.193179;51.517683,10.85805;51.714249,11.258793;51.6818,11.26595;51.714017,11.3478;51.6854,11.30768;51.679117,11.232567;51.685467,11.254433;51.663424,11.306307;51.675383,10.641583;51.7007,11.28338;51.5345,11.314433;51.493083,11.271;51.50133,11.14183;51.60758,11.01495;51.493267,11.1172;51.48897,11.07794;51.49778,10.94777;51.580614,11.005531;51.5718,10.95271;51.77944,10.53248;51.578883,10.863333;51.56956,11.19266;51.609733,10.531183;51.8042,10.513817;51.52038,11.27694',
+ts_tabarz:'50.876343,10.516334;50.868725,10.51479;50.861011,10.510875;50.850076,10.504761;50.855658,10.503061;50.863379,10.494355;50.856469,10.469949;50.851016,10.467176;50.852539,10.494964;50.880554,10.531758;50.883237,10.496696;50.875414,10.495269;50.870679,10.50857;50.870237,10.511877;50.867034,10.509918;50.856458,10.500027;50.857736,10.50078;50.854532,10.48841;50.855452,10.496164;50.867562,10.504209;50.867628,10.498322;50.845442,10.505515;50.859104,10.510217;50.863756,10.517727',
+ts_bayern:'47.626139,12.992857;48.891697,11.187859;47.94766,11.11069;47.710482,11.392687;48.211117,11.6151;49.060657,13.243311;48.775361,12.958222;48.898765,11.819652;49.1273,13.11725;49.840758,12.18979;49.759747,11.788206;50.020347,11.85869;50.011673,11.990071;49.716165,11.152714;49.853174,10.476157;49.663211,11.573968;49.520841,10.367519;49.067915,10.527907;50.516667,10.066667;50.010423,10.536406;49.997333,9.74719;49.948519,9.448903;47.474278,10.416809;48.85394,10.48693;48.272941,10.902848;49.138534,10.899924;47.414295,10.979891;47.85904,12.518615;48.520117,13.709533;48.716153,13.460677;49.148173,10.7079;48.97425,12.035417;49.785254,11.050873;50.359019,10.909943;49.463535,11.1307;49.210959,11.184786;49.58706,11.027162;47.870294,11.480716;47.972312,10.206115;48.478018,10.214997;48.179209,12.427367;48.736717,11.262864;48.50016,12.037438;48.296096,13.15671;49.396317,12.456409;50.392706,11.688632;50.284254,10.943474;49.711508,10.306648;47.569445,10.192721;47.56925,9.63129;49.895854,12.038024;48.662268,12.648751;49.295147,11.800625;47.576991,10.730129;50.12924,11.85038',
+wps:'50.963275,14.070011;50.917891,14.359924;50.955964,14.126505;50.953887,14.072317;50.93453,14.044627;50.884906,14.009181;50.901295,14.120345;50.899376,14.08073;50.910926,14.106779;50.876832,14.113478;50.836229,14.047871;50.836229,14.047871;50.919017,14.13974;50.917071,14.187113;50.917071,14.187113;50.884547,14.213234;50.891461,14.230776;50.925968,14.256416;50.943905,14.232744;50.92466,14.287952;50.923737,14.284388;50.944785,14.294136;50.930323,14.346136;50.934311,14.35422;50.996758,14.229503;50.968689,14.272152',
+ts_brotterode:'50.795598,10.420283;50.784197,10.421937;50.781706,10.430084;50.82516,10.416142;50.84981,10.412205;50.802499,10.448676;50.844096,10.47969;50.851163,10.466504',
+ts_ss:'50.901381,14.120118;50.955978,14.126688;50.910956,14.106774;50.917036,14.187176;50.925955,14.256412;50.918867,14.139864;50.996776,14.229402;50.924774,14.287921;50.923637,14.284044;50.972923,14.27147',
+ts_nouga:'50.719024,10.437162;50.720491,10.437611;50.721476,10.443172;50.721923,10.452333',
+ts_hwn_verz:'51.662079,10.575766;51.757858,10.197888;51.858576,10.659466;51.853879,10.362473;51.596178,10.669518;51.868011,10.877888;51.7882,10.8398;51.631242,10.475794;51.64272,11.14168;51.632703,10.583568;51.771676,10.724317;51.730756,11.087946;51.67172,11.061;51.8741,10.914;51.7271,11.197;51.8767,11.3169;52.01044,11.02971;51.7181,11.2199;51.533888,10.78056;52.0187,10.7818;51.845139,10.781512;51.727788,10.252891;51.754649,11.089237;51.8313,10.7949;51.6507,10.9267;51.7699,11.2072;51.785429,11.130302;51.9036,10.6697;51.7182,10.9716;52.0153,10.8664;51.7406,11.0118;51.9431,10.8252;51.7858,11.1375;51.83988,11.271756;51.786804,10.954038;51.636,10.9723;51.67643,11.1345;51.959929,11.00114;51.78838,10.96008;51.560176,11.28361;51.537389,10.928449;51.51741,11.61293;51.58723,11.42797;51.5767,11.38214;51.57382,11.15658;51.57989,11.0632;51.616861,10.638861;51.885694,10.646278;51.641528,10.702333;51.582073,10.776078;51.869943,10.563104;51.740715,10.894205;51.725291,10.254142;51.81965,10.916062;51.745288,10.615665;51.832985,10.784586;51.820152,10.757996;51.701669,10.868595;51.700706,10.944911;51.767465,10.815121;51.867069,10.527171;51.689709,10.348496;51.820618,10.75706;51.746369,10.694216;51.707722,10.602123;51.764195,10.661834;51.821516,10.744412;51.51394,10.787278;51.788428,10.959727;51.772723,10.642178;51.802943,10.552639;51.798481,10.617614;51.771779,10.727824;51.872062,10.561495;51.497222,10.385;51.870699,10.56995;51.832741,10.783451;51.665826,10.706204;51.803632,10.512409;51.743472,10.684694;51.74581,10.480431;51.911922,11.08617;51.90403,11.077568;51.901514,11.041693;51.899003,11.05222;51.895009,11.051408;51.895604,11.04785;51.893185,11.043454;51.866518,11.069137;51.850378,11.025624;51.853224,10.991641;51.854969,11.018369;51.873893,11.041497;51.875134,11.035352;51.847421,11.03298;51.63123,10.469673;51.897171,11.041148;51.851609,10.989469;51.899336,11.043384;51.830728,10.793627;51.960281,11.001783;51.621583,10.527037;51.655624,10.715198;51.661789,10.881455;51.500938,11.16779;51.786929,10.336027;51.824575,10.27257;51.898633,10.447617;51.620256,10.481147;51.870824,11.103268;51.796104,10.930745;51.721248,10.175695;51.700376,10.231987;51.696983,10.263667;51.6479,10.359583;51.856013,10.671971;51.745761,11.03119;51.584447,10.670889;51.636594,10.787773;51.63397,10.790622;51.473846,11.316101;51.526129,11.357712;51.779295,10.785017;51.98749,10.723665;51.970383,10.713823;51.5312,10.7606;51.852846,10.669556;52.157676,11.25303;51.869277,10.561374;51.762914,10.662445;51.821807,10.936419;51.744979,10.684117;51.905687,10.42844;51.802173,10.536553;51.89011,10.41912;51.83955,10.77235;51.959284,10.539997;51.724587,11.135935;51.755977,11.049732;51.806,10.91342;51.90938,10.425547;51.787357,11.133594;51.83358,10.74305;51.78766,10.95439;51.900579,11.042102;51.937545,10.447517;51.837232,10.78841;51.8595,10.67824;51.855648,10.715529;52.01076,10.636864;51.804556,10.334602;52.25475,10.54223;51.834278,10.778389;51.918318,10.944783;51.794483,10.764233;51.877405,10.540057;51.725116,11.086577;51.833232,10.78484;51.850144,11.260491;51.488806,11.961174;52.12541,11.629646;51.570335,10.956982;51.703792,10.524381;51.724674,11.066489;52.149605,11.654976;51.817322,10.252882;52.214362,11.301556;51.735636,10.805132;51.811772,11.053733;51.822324,10.810441;51.553388,12.076581;51.47632,11.19491;51.424741,10.979347;51.543762,11.299355;51.547478,10.785325;51.581782,10.77365;51.659377,11.067332;51.665508,10.70651;51.777426,10.914927;51.707948,10.724637;51.828597,11.045181;51.744978,11.444844;51.900542,10.315458;51.824442,10.272421;51.724285,10.315461;51.671181,10.340661;51.707734,10.602088;51.89864,10.447596;51.62002,10.460207;51.662442,10.348385;51.447892,10.877241;51.763984,10.659975;51.815377,10.694167;51.789643,10.641887;51.86137,10.846996;51.867707,10.878993;51.84454,10.781535;51.818693,10.915817;51.729793,11.149081;51.795336,10.940692;51.702808,10.8693;51.633481,10.583494;51.853439,10.669806;51.867051,10.57604;51.899584,10.448513;51.823859,10.962638;51.630941,11.123747;51.704111,10.525486;51.514987,10.78759',
+ts_sonder:';;;;;;;;50.635192,11.342322;51.359586,11.104849',
+ts_huy:'51.970345,10.71392;51.986928,10.711846;51.967639,10.666664;51.999292,10.659293;52.010785,10.636816;51.979573,10.779755;51.9431,10.8252;52.0187,10.7818;51.984798,10.848555;51.957371,10.883202;51.979887,10.894441;52.012116,10.898834;52.033838,10.891779;52.0153,10.8664;51.964208,10.914785;51.96092,10.945868;51.962467,10.987304;51.957019,10.913999;51.959,11.001;52.01044,11.02971',
+ts_talsperren:'51.599329,11.025702;51.736269,10.308452;51.748573,10.741279;51.614432,11.089109;51.708703,11.176335;51.520455,11.262156;51.641579,10.975466;51.445667,11.00525;51.626262,11.094926;51.706378,11.105038;51.60604,11.126764;51.739151,10.895695;51.707173,11.237663;51.568157,11.25601;51.710478,11.143878',
+ts_qr:'50.489067,11.094395;;50.581412,11.079214;50.629708,11.106947;;50.572719,11.108642;50.705254,11.224181;50.640893,11.193331;50.571711,11.127533;50.682874,11.275253;;;50.673026,11.265294;50.592156,11.132348;50.51542,11.002223;50.58347,11.18913;;;;',
+se_natur:'51.565637,10.834317;51.36768,11.106437;51.331034,9.970138;51.109337,10.45105;50.708645,10.627411;50.7705503,9.9336233;50.587333,10.783472;50.55671,11.462541'};
+var LAGE={wps:["Tour 6,3 km. Koordinaten laut Google Maps, 24.12.2026.", "Tour 9,8 km. Koordinaten laut Google Maps, 24.12.2026.", "Tour 7,4 km. Koordinaten laut Google Maps, 24.12.2026.", "Tour 11,7 km. Koordinaten laut Google Maps, 24.12.2026.", "Tour 6,96 km. Koordinaten laut Google Maps, 24.12.2026.", "Tour 2,4 km. Koordinaten laut Google Maps, 24.12.2026.", "Tour 12 km. Koordinaten laut Google Maps, 24.12.2026.", "Tour 6,5 km. Koordinaten laut Google Maps, 24.12.2026.", "Tour 6,3 km. Koordinaten laut Google Maps, 24.12.2026.", "Tour 6,3 km. Koordinaten laut Google Maps, 24.12.2026.", "Tour 23,6 km. Koordinaten laut Google Maps, 24.12.2026.", "Tour 17,3 km. Koordinaten laut Google Maps, 24.12.2026.", "Tour 11,4 km. Koordinaten laut Google Maps, 24.12.2026.", "Tour 6,4 km. Koordinaten laut Google Maps, 24.12.2026.", "Tour 7,3 km. Koordinaten laut Google Maps, 24.12.2026.", "Tour 10,7 km. Koordinaten laut Google Maps, 24.12.2026.", "Tour ca. 8 km. Koordinaten laut Google Maps, 24.12.2026.", "Tour 4,8 km. Koordinaten laut Google Maps, 24.12.2026.", "Tour 9,9 km. Koordinaten laut Google Maps, 24.12.2026.", "Tour 12,9 km. Koordinaten laut Google Maps, 24.12.2026.", "Tour 9,21 km. Koordinaten laut Google Maps, 24.12.2026.", "Tour 10 km. Koordinaten laut Google Maps, 24.12.2026.", "Tour 16,6 km. Koordinaten laut Google Maps, 24.12.2026.", "Tour 6,5 km. Koordinaten laut Google Maps, 24.12.2026.", "Tour 9,7 km. Koordinaten laut Google Maps, 24.12.2026.", "Bonusstempel, je nach Unterkunft. Koordinaten laut Google Maps, 24.12.2026."],ts_bayern:["Nationalparkzentrum \"Haus der Berge\" Hanielstraße 7 83471 Berchtesgaden", "Informationszentrum Naturpark Altmühltal, Notre Dame 1, 85072 Eichstätt", "Beobachtungsturm Dießen, Steg zum Turm östlicher Parkplatz Sportgelände, Jahnstraße 26 86911 Dießen am Ammersee", "Am Moosmühlweg, nach den Erlebnisbiotopen des Zentrums für Umwelt und Kultur (ZUK) Moosmühlweg 83671 Benediktbeuern", "Mallertshofer Holz, Kirche St. Martin (nördlich Mallertshofer See), 85716 Unterschleißheim", "Nationalparkzentrum Falkenstein: Haus zur Wildnis Eisensteiner Straße 20 94227 Ludwigsthal", "Infohaus Isarmündung, nördlich Sammern/Moos, (grüner Pfeil in abgebildeter Karte) Maxmühle 3 94554 Moos", "Besucherzentrum Kloster Weltenburg Asamstraße 32 93309 Kelheim", "Seehäusl, Kleiner Arbersee 1, 93470 Lohberg", "Gegenüber der Gaststätte \"Blockhütte\" Waldnaabtal 127 95685 Falkenberg", "Parkplatz Obersee Obersee 1, 92676 Eschenbach Dammstraße, 200 m südlich von Großer Rußweiher", "Infopavillon - Nordspitze des Fichtelsees Fichtelseestraße (Parkplatz nach Campingplatz Haus-Nr.30) 95686 Fichtelberg", "Kassenhäuschen Eingang Felsenlabyrinth Luisenburg 95632 Wunsiedel", "Wanderparkplatz bei Schlaifhausen neben Bergwachthütte 91369 Wiesenthau (Schlaifhausen)", "Parkplatz Handthalgrund - Pfistersee Gegenüber Schwimmbadweg 96157 Ebrach", "Wanderparkplatz Rauhenstein", "Waldrand am Gräfholzweiher, ca. 3 km in Richtung Oberntief, nördlich von Bad Windsheim 91438 Bad Windsheim", "Infopavillon am Oberhang des Hesselbergs Hesselbergstraße 91726 Gerolfingen", "Info-Stelle Schwarzes MoorKiosk/am Parkplatz Schwarzes Moor 1 97650 Fladungen", "Aussichtsturm am Sichelsee über Flugplatzstraße bzw. Schleuse Knetzgau über asphaltierten Flurweg 97437 Haßfurt", "Winzerhütte bei Weinbergskapelle, Am Sportplatz /Bachgasse (Parkmöglichkeit) 97753 Karlstadt-Gambach", "Dammweg bei Lichtenau MSP26 63860 Rothenbuch", "Hinterstein, Rauhornweg 11, 87541 Bad Hindelang", "Im Geologischen Lehrgarten des RiesKraterMuseums Eugene-Shoemaker-Platz 1 86720 Nördlingen", "Königsbrunner Heide Am Wasserhausweg an der St 2380 (ca. 150m vom Parkplatz) 86179 Augsburg", "Nördlich der Schiffsanlegestelle Absberg am Brombachsee (Nordwestufer) Seespitz 91720 Absberg", "westliche Außenterrasse des SonnAlpin (Zugang Gletscherbahn) 82475 Zugspitze", "Beobachtungsturm Hirschauer Bucht, von der St2096 Grabenstätt - Chieming zur Bucht abzweigen, Wegweiser zum Wirtshaus folgen, rechts zum Turm 83355 …", "Umwelterlebniszentrum \"Haus am Strom\", Am Kraftwerk 4 94107 Untergriesbach/Jochenstein", "Ilz-Infostelle Schloss Fürsteneck, Zugangsbereich bei den Naturpark-Tafeln Schlossweg 5 94142 Fürsteneck", "Zugang zur Vogelinsel direkt am Altmühlsee, ca. 200 m südwestlich des Parkplatzes, Fichtenstraße, 91735 Muhr am See", "Gasthof-Pension zur Walba, Unterirading 1 93080 Pentling", "Umweltstation Lias-Grube e.V., vor dem Haupthaus Lias-Grube 1 91330 Eggolsheim/Unterstürmig", "Alexandrinenhütte auf der Sennigshöhe, östl. Ortsausgang von Mirsdorf, erste Straße nach Norden, dann asphaltierter Straße ca. 750m folgen, 96484 …", "Bei den Übersichtstafeln am Ausgangspunkt des NaturErlebnisPfads Pegnitztal-Ost, von der Satzinger Mühle aus Richtung Pegnitzgrund, Kirchenberg 1, …", "", "Nahe Infopavillon mit Sandgarten, Silbergrasweg 1 91052 Erlangen", "Am Isardamm Fuß- und Radweg, nahe dem Parkplatz beim Eisstadion in der Jahnstraße in 82538 Geretsried", "An der Kapelle zum Hochwürdigen Gut, Riedkapelle über Kapellenweg 87734 Benningen", "Bei den Radständern Eingang Naturschutzgebiet Leipheimer Moos; zu Fuß erreichbar vom Parkplatz Erlebniswege Leipheimer Moos (von Leipheim aus über L …", "Auf dem Schlossberg in Kraiburg a.Inn", "Auenzentrum Schloss Grünau, 86633 Neuburg an der Donau", "Beobachtungsturm am südlichen Ufer des Echinger Stausees ,Höhe Weixerau, ca. 1.500 m westlich der Ortschaft Eching", "Naturium am Inn Innwerkstr. 15 94140 Ering", "Parkplatz an der Straße, ca. 600 m von 92554 Kulz, Richtung Dautersdorf", "Für Bahnfahrer bieten sich zwei Stationen beiderseits des Höllentals an: der Haltepunkt „Höllental“ auf der Bahnstrecke Hof – Bad Steben sowie auf …", "Beobachtungsplattform des Naturlehrpfades an der Bahnlinie östlich Parkplatz bei 96450 Beiersdorf", "Waldparkplatz Bildeiche, Birklinger Straße, KT 19) zwischen Iphofen und Birklingen, 97346 Iphofen", "Vor dem Naturparkzentrum AlpSeeHaus (Parkplatzseite) Seestraße 10 87509 Immenstadt-Bühl", "Naturschutzgebiet Wasserburger Bucht, Mooslachenstr. 3 (beim Restaurant), 88142 Wasserburg", "Zwischen Waldhaus und Rotwildgehege am Unterstand Naturpark Steinwald e.V., Marienstraße 41, 95689 Fuchsmühl", "Wachsender Felsen von Usterling, Mamminger Straße, 94405 Landau a.d.Isar", "In unmittelbarer Nähe zu den Wanderwegen „Jurasteig“, „Oberpfälzer Jakobsweg“, „Wacholderwanderweg“ und „Hufi- Wanderweg“ hinter dem Rathaus und nahe …", "Im Kurpark Schwangau, unmittelbar nördlich des Radwegs von Füssen nach Halblech; Parkmöglichkeit mit dem PKW an der Kristalltherme Schwangau 87645 …", "Im Infohäuschen auf dem Parkplatz am Waldstein Waldstein 1 95239 Zell im Fichtelgebirge"]},ALT={wps:{26:[[50.967525,14.241617,"Hohnsteiner Str. 11, Sebnitz"],[50.944207,14.237725,"Am Anger 11, Lichtenhain"]]},ts_bayern:{"5": [[48.208241, 11.613811, "HeideHaus, Admiralbogen 77, 80939 München"]], "6": [[48.89039, 13.48642, "Nationalparkzentrum Lusen: Hans-Eisenmann-Haus, Böhmstraße 35, 94556 Neuschönau"]], "19": [[50.34589, 9.88263, "Biosphärenzentrum Rhön Haus der Schwarzen Berge Rhönstraße 97 97772 Wildflecken – Oberbach"]], "28": [[47.831466, 12.378662, "Beobachtungsturm Irschener Winkel, Autobahnausfahrt Felden, Weg vom Parkplatz zum See folgen 83233 Bernau a. Chiemsee"], [47.876012, 12.408562, "Beobachtungsturm Ganszipfel,in Gstadt dem Uferweg in Richtung Mühln folgen bzw. von Mühln in Richtung Gstadt 83257 Gstadt"]]}};
+function extraInfo(p,i){
+  var k=geoKey(p),l=k&&LAGE[k]&&LAGE[k][i-1],a=k&&ALT[k]&&ALT[k][i];
+  return(l?'<p class="hint">Lage: '+esc(l)+'</p>':'')+(a?a.map(function(x,n){return'<p class="hint">Weiterer Standort '+(n+2)+': '+esc(x[2])+'</p><div class="row" style="margin-top:4px">'+mapLink(x,nm(p,i),'btn ghost',(byCopy()?'Standort '+(n+2)+' kopieren':'Standort '+(n+2)+' öffnen'))+'</div>'}).join(''):'')}
+function geoKey(p){if(p.list==='t430')return't430';var b=BUILTIN.find(function(x){return x.id===p.id||pn(x.name)===pn(p.name)});return b&&GEO[b.id]?b.id:null}
+function okGeo(a){return Array.isArray(a)&&a.length===2&&isFinite(a[0])&&isFinite(a[1])&&Math.abs(a[0])<=90&&Math.abs(a[1])<=180?[+a[0],+a[1]]:null}
+function listGeo(p,i){var k=geoKey(p);if(!k)return null;var s=GEO[k].split(';')[i-1];return s?s.split(',').map(Number):null}
+function geo(p,i){return okGeo(p.geo&&p.geo[i])||listGeo(p,i)}
+function parseGeo(s){var m=String(s||'').match(/-?\d{1,3}[.,]\d+/g);return m&&m.length===2?okGeo(m.map(function(x){return+x.replace(',','.')})):null}
+var APPS={google:'Google Maps',mapy:'Mapy.com',mapsme:'Maps.Me',organic:'Organic Maps',apple:'Apple Karten',geo:'Andere App'};
+function app(){return APPS[S.map]?S.map:'google'}
+function mapUrl(g,name){
+  var ll=g[0]+','+g[1],n=encodeURIComponent(name||'Stempelstelle'),a=app();
+  if(a==='mapy')return'https://mapy.com/fnc/v1/showmap?mapset=outdoor&center='+g[1]+','+g[0]+'&zoom=16&marker=true';
+  if(a==='mapsme')return'mapswithme://map?v=1&ll='+ll+'&n='+n;
+  if(a==='organic')return'om://map?v=1&ll='+ll+'&n='+n;
+  if(a==='apple')return'https://maps.apple.com/?ll='+ll+'&q='+n;
+  if(a==='geo')return'geo:'+ll+'?q='+ll+'('+n+')';
+  return'https://www.google.com/maps/search/?api=1&query='+ll}
+function byCopy(){return['mapsme','organic','geo'].indexOf(app())>=0}
+function copyFor(t,b){copyText(t,b)}
+function copyText(t,b){
+  var old=b&&b.textContent;
+  function ok(){if(!b){msg('Kopiert.');return}b.textContent='✓ Kopiert';setTimeout(function(){b.textContent=old},2500)}
+  function manual(){
+    if(!b){msg('Bitte manuell kopieren: '+t);return}
+    var row=b.closest('.row,.prow')||b,n=row.nextElementSibling;
+    if(!n||n.className!=='cpbox'){n=document.createElement('div');n.className='cpbox';row.parentNode.insertBefore(n,row.nextSibling)}
+    n.innerHTML='<label>Kopieren nicht möglich. Lange auf das Feld tippen, dann „Kopieren“.</label><input readonly value="'+esc(t)+'">';
+    n.lastChild.focus();n.lastChild.select();
+  }
+  function legacy(){
+    var r=false;
+    try{var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;left:0;top:0;opacity:0';(document.getElementById('panel')||document.body).appendChild(a);a.focus();a.select();r=document.execCommand('copy');a.remove()}catch(e){}
+    if(r)ok();else manual();
+  }
+  try{navigator.clipboard.writeText(t).then(ok,legacy)}catch(e){legacy()}
+}
+function mapLink(g,name,cls,label){if(byCopy())return'<button class="'+cls+'" onclick="copyFor(\''+g.join(', ')+'\',this)">'+label+'</button>';var u=mapUrl(g,name);return'<a class="'+cls+'" href="'+esc(u)+'"'+(u.indexOf('https')===0?' target="_blank" rel="noopener"':'')+'>'+label+'</a>'}
+function appSel(then){return'<label for="f_app">Karten-App</label><select id="f_app" onchange="S.map=this.value;save();'+then+'">'+Object.keys(APPS).map(function(k){return'<option value="'+k+'"'+(k===app()?' selected':'')+'>'+APPS[k]+'</option>'}).join('')+'</select>'}
+function km(a,b){var r=Math.PI/180,x=Math.sin((b[0]-a[0])*r/2),y=Math.sin((b[1]-a[1])*r/2);return 12742*Math.asin(Math.sqrt(x*x+Math.cos(a[0]*r)*Math.cos(b[0]*r)*y*y))}
+function geoBox(i){
+  var el=document.getElementById('panel'),d=document.createElement('div');d.id='geo_box';
+  el.insertBefore(d,el.children[1]);geoFill(i);
+}
+function geoFill(i,note){
+  var p=cur(),g=geo(p,i),own=!!okGeo(p.geo&&p.geo[i]),d=document.getElementById('geo_box');if(!d)return;
+  d.innerHTML=(g?'<div class="row">'+mapLink(g,nm(p,i),'btn',byCopy()?'Für '+(app()==='geo'?'Karten-App':APPS[app()])+' kopieren':'In '+APPS[app()]+' öffnen')+'<button class="btn ghost" onclick="near('+i+')">In der Nähe</button><button class="btn ghost" onclick="tourBtn(\''+p.id+'\','+i+',this)">Zur Tour</button><button class="btn ghost" onclick="copyGeo(\''+g.join(', ')+'\',this)">Koordinaten kopieren</button>'+(byCopy()?'':'<button class="btn ghost" onclick="copyMap('+i+',this)">Karten-Link kopieren</button>')+'</div><p class="hint">'+g.join(', ')+(own?' · eigene Koordinaten':'')+'</p>'+extraInfo(p,i)+appSel('geoFill('+i+')')+(byCopy()?'<p class="hint">Direktes Öffnen ist aus der Claude-App nicht möglich. Kopiere die Koordinaten und füge sie in der Karten-App in die Suche ein.</p>':'')+'<div id="near_box"></div>':'<p class="hint">Für diese Stelle sind keine Koordinaten hinterlegt.</p>')
+    +'<details'+(note?' open':'')+'><summary>Eigene Koordinaten</summary><label for="f_geo">Breite, Länge (z. B. aus Maps.Me kopiert)</label><input id="f_geo" autocomplete="off" placeholder="50.896107, 11.352109" value="'+(own?g.join(', '):'')+'"><div class="row"><button class="btn ghost" onclick="saveGeo('+i+')">Koordinaten speichern</button>'+(own?'<button class="btn del" onclick="clearGeo('+i+')">'+(listGeo(p,i)?'Zurück zur Liste':'Entfernen')+'</button>':'')+'</div><p class="msg" role="status">'+(note||'')+'</p></details>';
+}
+function saveGeo(i){var p=cur(),g=parseGeo(v('f_geo'));if(!g){var m=document.querySelector('#geo_box .msg');if(m)m.textContent='Nicht erkannt. Bitte als Dezimalgrad eingeben, z. B. 50.896107, 11.352109.';return}if(!p.geo)p.geo={};p.geo[i]=g;save();geoFill(i,'Gespeichert.')}
+function clearGeo(i){var p=cur();if(p.geo)delete p.geo[i];save();geoFill(i,'Eigene Koordinaten entfernt.')}
+function copyGeo(t,b){copyText(t,b)}
+function near(i){
+  var here=geo(cur(),i),list=[];if(!here)return;
+  S.passes.forEach(function(p){if(p.hidden||!(geoKey(p)||p.geo))return;for(var n=1;n<=p.total;n++){var g=geo(p,n);if(!g||p.stamps[n]||(p.id===cur().id&&n===i))continue;list.push({p:p,n:n,g:g,d:km(here,g)})}});
+  list.sort(function(a,b){return a.d-b.d});
+  document.getElementById('near_box').innerHTML=list.length?'<p class="hint">Nächste offene Stellen (Luftlinie):</p>'+list.slice(0,5).map(function(x){return'<div class="prow"><div class="pn"><b>'+x.n+'</b> '+esc(nm(x.p,x.n))+'<div class="m">'+x.d.toFixed(1).replace('.',',')+' km · '+esc(x.p.name)+'</div></div>'+mapLink(x.g,nm(x.p,x.n),'btn ghost',byCopy()?'Kopieren':'Karte')+'<button class="ib" aria-label="Zur Tour" onclick="tourBtn(\''+x.p.id+'\','+x.n+',this)">+ Tour</button></div>'}).join(''):'<p class="hint">Keine offenen Stellen mit Koordinaten gefunden.</p>';
+}
+var TMODE='walking',TMAX=10;
+function byId(id){return S.passes.find(function(p){return p.id===id})}
+function tourList(){S.tour=(S.tour||[]).filter(function(t){var p=byId(t.p);return p&&geo(p,t.n)});return S.tour}
+function tourPut(pid,n){var t=tourList();if(t.some(function(x){return x.p===pid&&x.n===n}))return'Schon in der Tour';if(t.length>=TMAX)return'Tour ist voll ('+TMAX+')';t.push({p:pid,n:n});save();return'✓ In der Tour ('+t.length+')'}
+function tourBtn(pid,n,b){b.textContent=tourPut(pid,n)}
+function tg(t){return geo(byId(t.p),t.n)}
+function nextOpen(){
+  var t=tourList(),last=t[t.length-1];var st=ep('start');if(!last&&!st){openTour('Lege zuerst einen Startpunkt oder eine erste Stelle fest.');return}
+  var from=last?tg(last):st.g,best=null;
+  S.passes.forEach(function(p){if(p.hidden||!(geoKey(p)||p.geo))return;for(var n=1;n<=p.total;n++){var g=geo(p,n);if(!g||p.stamps[n]||t.some(function(x){return x.p===p.id&&x.n===n}))continue;var d=km(from,g);if(!best||d<best.d)best={p:p.id,n:n,d:d}}});
+  openTour(best?tourPut(best.p,best.n):'Keine weitere offene Stelle gefunden.');
+}
+function ep(k){var e=S.ends&&S.ends[k],g=e&&okGeo(e.g);return g?{g:g,name:String(e.name||'')}:null}
+function same(){return!(S.ends&&S.ends.same===false)}
+function zielPt(){return same()?ep('start'):ep('end')}
+function pathLen(o){var a=ep('start'),z=zielPt(),pts=(a?[a.g]:[]).concat(o.map(tg),z?[z.g]:[]),d=0;for(var i=1;i<pts.length;i++)d+=km(pts[i-1],pts[i]);return d}
+function optimize(){
+  var rest=tourList().slice(),a=ep('start'),out=a?[]:rest.splice(0,1);
+  while(rest.length){var from=out.length?tg(out[out.length-1]):a.g,k=0;for(var i=1;i<rest.length;i++)if(km(from,tg(rest[i]))<km(from,tg(rest[k])))k=i;out.push(rest.splice(k,1)[0])}
+  for(var better=true;better;){better=false;for(var x=a?0:1;x<out.length-1;x++)for(var y=x+1;y<out.length;y++){var c=out.slice(0,x).concat(out.slice(x,y+1).reverse(),out.slice(y+1));if(pathLen(c)<pathLen(out)-0.001){out=c;better=true}}}
+  S.tour=out;save();openTour(a?'Ab dem Startpunkt auf kurzen Weg sortiert (Luftlinie).':'Ab der ersten Stelle auf kurzen Weg sortiert (Luftlinie).');
+}
+function saveEnds(){
+  var e={same:document.getElementById('f_same').checked},bad=[];
+  [['start','Start'],['end','Ziel']].forEach(function(k){
+    var el=document.getElementById('f_'+k[0]+'_g');
+    if(!el){if(S.ends&&S.ends[k[0]])e[k[0]]=S.ends[k[0]];return}
+    var raw=el.value.trim();if(!raw)return;
+    var g=parseGeo(raw);if(!g){bad.push(k[1]);if(S.ends&&S.ends[k[0]])e[k[0]]=S.ends[k[0]];return}
+    e[k[0]]={g:g,name:v('f_'+k[0]+'_n').trim()};
+  });
+  if(bad.length){openTour(bad.join(' und ')+': Koordinaten nicht erkannt, z. B. 50.896107, 11.352109.');return}
+  S.ends=e;save();openTour('Start und Ziel gespeichert.');
+}
+function searchUrl(q,g){return app()==='mapy'?'https://mapy.com/fnc/v1/search?mapset=outdoor&query='+encodeURIComponent(q)+'&center='+g[1]+','+g[0]+'&zoom=13':'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q+' bei '+g.join(','))}
+function tourUp(i){var t=tourList();if(i>0){var x=t[i];t[i]=t[i-1];t[i-1]=x;save()}openTour()}
+function tourDel(i){tourList().splice(i,1);save();openTour()}
+function tourClear(){S.tour=[];save();openTour('Tour geleert.')}
+function tourNums(){
+  var p=byId(v('f_tp')),added=0,bad=[];if(!p)return;
+  (v('f_tn').match(/\d+/g)||[]).forEach(function(s){var n=+s;if(n<1||n>p.total||!geo(p,n)){bad.push(n);return}if(tourPut(p.id,n).charAt(0)==='✓')added++});
+  openTour(plural(added,'Stelle','Stellen')+' hinzugefügt.'+(bad.length?' Ohne Koordinaten oder unbekannt: '+bad.join(', '):''));
+}
+function routeParts(t){var pts=t.map(tg),a=ep('start'),z=zielPt(),dest=z?z.g:pts.pop();return{a:a&&a.g,via:pts,dest:dest}}
+function tourUrl(t){
+  var r=routeParts(t),ll=function(g){return g[1]+','+g[0]};
+  if(app()==='mapy')return'https://mapy.com/fnc/v1/route?mapset=outdoor&routeType='+{walking:'foot_hiking',bicycling:'bike_road',driving:'car_fast'}[TMODE]+(r.a?'&start='+ll(r.a):'')+'&end='+ll(r.dest)+(r.via.length?'&waypoints='+r.via.map(ll).join(';'):'')+(r.a?'':'&navigate=true');
+  return'https://www.google.com/maps/dir/?api=1&travelmode='+TMODE+(r.a?'&origin='+r.a.join(','):'')+'&destination='+r.dest.join(',')+(r.via.length?'&waypoints='+encodeURIComponent(r.via.map(function(g){return g.join(',')}).join('|')):'')}
+function tourGo(t){
+  var a=app(),s=ep('start'),z=zielPt(),n=routeParts(t).via.length;
+  if(a==='google'||a==='mapy')return'<div class="row"><a class="btn" href="'+esc(tourUrl(t))+'" target="_blank" rel="noopener">Route in '+APPS[a]+' öffnen</a><button class="btn ghost" onclick="copyText(tourUrl(tourList()),this)">Routen-Link kopieren</button></div><p class="hint">'+(s?'Start ist dein Startpunkt.':'Start ist dein Standort.')+(a==='google'&&n>9?' Google Maps erlaubt nur 9 Zwischenziele, nimm eine Stelle heraus.':a==='google'&&n>3?' Manche Geräte übernehmen nur 3 Zwischenziele. Prüfe, ob alle Stellen da sind.':'')+'</p>';
+  return'<p class="hint">Öffne oder kopiere die Punkte nacheinander:</p><div class="row">'+(s?mapLink(s.g,s.name||'Start','btn ghost','Start'):'')+t.map(function(x,i){return mapLink(tg(x),nm(byId(x.p),x.n),'btn ghost',(i+1)+'. Nr. '+x.n)}).join('')+(z?mapLink(z.g,z.name||'Ziel','btn ghost','Ziel'):'')+'</div>'}
+function tourText(b){
+  var s=ep('start'),z=zielPt(),line=function(k,p){return k+': '+(p.name?p.name+' ':'')+p.g.join(', ')};
+  copyGeo((s?[line('Start',s)]:[]).concat(tourList().map(function(x,i){return(i+1)+'. Nr. '+x.n+' '+nm(byId(x.p),x.n)+': '+tg(x).join(', ')}),z?[line('Ziel',z)]:[]).join('\n'),b)}
+function setMode(m){TMODE=m;openTour()}
+function openTour(note){
+  var t=tourList(),s=ep('start'),z=zielPt(),km1=function(d){return d.toFixed(1).replace('.',',')+' km'};
+  var rows=t.map(function(x,i){var p=byId(x.p),prev=i?tg(t[i-1]):s&&s.g;return'<div class="prow"><div class="pn"><b>'+(i+1)+'.</b> '+esc(nm(p,x.n)||'Stelle '+x.n)+'<div class="m">Nr. '+x.n+' · '+esc(p.name)+(prev?' · +'+km1(km(prev,tg(x))):'')+(p.stamps[x.n]?' · schon gestempelt':'')+'</div></div>'+(i?'<button class="ib" aria-label="Nach oben" onclick="tourUp('+i+')">▲</button>':'')+'<button class="ib" aria-label="Aus Tour entfernen" onclick="tourDel('+i+')">✕</button></div>'}).join('');
+  var opts=S.passes.filter(function(p){return geoKey(p)||p.geo}).map(function(p){return'<option value="'+esc(p.id)+'"'+(p.id===S.cur?' selected':'')+'>'+esc(p.name)+'</option>'}).join('');
+  var field=function(k,title,ex){var e=ep(k);return'<label for="f_'+k+'_n">'+title+': Name (freiwillig)</label><input id="f_'+k+'_n" value="'+esc(e?e.name:'')+'" placeholder="'+ex+'"><label for="f_'+k+'_g">'+title+': Koordinaten</label><input id="f_'+k+'_g" autocomplete="off" value="'+(e?e.g.join(', '):'')+'" placeholder="50.896107, 11.352109">'};
+  var near1=s?s.g:t.length?tg(t[0]):null;
+  var ends='<details'+(!s||/Start|Ziel/.test(note||'')?' open':'')+'><summary>Start und Ziel</summary><p class="hint">Koordinaten aus deiner Karten-App kopieren und einfügen. Ohne Start gilt dein Standort.</p>'+field('start','Start','Parkplatz oder Bahnhof A')
+    +'<label><input id="f_same" type="checkbox" style="width:auto" '+(same()?'checked':'')+' onchange="saveEnds()"> Ziel = Start (Rundtour)</label>'+(same()?'':field('end','Ziel','Bahnhof B'))
+    +'<div class="row"><button class="btn ghost" onclick="saveEnds()">Start/Ziel speichern</button>'+(near1?'<a class="btn ghost" href="'+esc(searchUrl('Parkplatz',near1))+'" target="_blank" rel="noopener">Parkplatz suchen</a><a class="btn ghost" href="'+esc(searchUrl('Bahnhof Haltestelle',near1))+'" target="_blank" rel="noopener">Bahnhof suchen</a>':'')+'</div></details>';
+  show('<h2 style="font:700 1.1rem Georgia,serif;margin:0">Stempeltour</h2><p class="msg" id="msg" role="status">'+esc(note||'')+'</p>'+ends
+    +(s?'<p class="hint">Start: '+esc(s.name||s.g.join(', '))+'</p>':'')
+    +(t.length?rows:'<p class="hint">Noch keine Stellen. Tippe auf eine Stelle und wähle „Zur Tour“, oder gib unten Nummern ein.</p>')
+    +(z?'<p class="hint">Ziel: '+esc(z.name||z.g.join(', '))+(t.length?' · +'+km1(km(tg(t[t.length-1]),z.g)):'')+'</p>':'')
+    +(t.length?'<p class="hint">Zusammen '+km1(pathLen(t))+' Luftlinie. Der Weg ist länger.</p>':'')
+    +'<label for="f_tp">Pass</label><select id="f_tp">'+opts+'</select><label for="f_tn">Nummern (z. B. 345, 344, 209)</label><input id="f_tn" inputmode="decimal" autocomplete="off"><div class="row"><button class="btn ghost" onclick="tourNums()">Nummern hinzufügen</button><button class="btn ghost" onclick="nextOpen()">Nächste offene anhängen</button>'+(t.length>1?'<button class="btn ghost" onclick="optimize()">Reihenfolge optimieren</button>':'')+'</div>'
+    +(t.length?'<label for="f_tm">Fortbewegung</label><select id="f_tm" onchange="setMode(this.value)">'+[['walking','Zu Fuß'],['bicycling','Fahrrad'],['driving','Auto']].map(function(m){return'<option value="'+m[0]+'"'+(m[0]===TMODE?' selected':'')+'>'+m[1]+'</option>'}).join('')+'</select>'+appSel('openTour()')+tourGo(t)+'<div class="row"><button class="btn ghost" onclick="tourText(this)">Als Text kopieren</button><button class="btn del" onclick="tourClear()">Tour leeren</button></div>':'')
+    +'<div class="row"><button class="btn ghost" onclick="panel()">Schließen</button></div>');
+}
+function fresh(){return{cur:'p1',passes:[{id:'p1',name:'Wartburgkreis',total:6,stamps:{}}]}}
+function askReset(){var b=document.getElementById('rst_box');if(!b)return;b.innerHTML='<div class="card" style="margin:10px 0 0;background:var(--bg)"><b>Wirklich alles zurücksetzen?</b><div class="hint">Das lässt sich nicht rückgängig machen, außer du hast vorher eine Sicherung gespeichert.</div><div class="row"><button class="btn ghost" onclick="doBackup()">Erst Sicherung speichern</button><button class="btn del" onclick="doReset()">Ja, zurücksetzen</button><button class="btn ghost" onclick="cancelReset()">Abbrechen</button></div></div>'}
+function cancelReset(){var b=document.getElementById('rst_box');if(b)b.innerHTML=''}
+function doReset(){S=fresh();migrate();ED=null;FL='all';OPEN={rec:true,hid:false};PF=[];RS=null;TP=null;VIEW='home';panel();render();window.scrollTo(0,0)}
+function applyRestore(){if(!RS)return;S=RS;RS=null;migrate();ED=null;VIEW='home';panel();render()}
+async function writeDir(d,name,data){var fh=await d.getFileHandle(name,{create:true}),w=await fh.createWritable();await w.write(data);await w.close()}
+async function saveFile(name,data){
+  if(DIR){try{await writeDir(DIR,name,data);lblDir();return'Gespeichert im Ordner „'+DIR.name+'“: '+name}catch(e){DIR=null;lblDir()}}
+  await INITD;
+  if(!DL&&!window.claude){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=name;document.body.appendChild(a);a.click();a.remove();return'Gespeichert im Download-Ordner: '+name+'.'}
+  if(!DL)throw{code:'unavailable'};
+  await DL.save({filename:name,data:data});
+  return'Gespeichert: '+name+'. Den Ordner hast du im Dialog deines Geräts gewählt.';
+}
+function dlErr(e){var c=e&&e.code,d=document.getElementById('fb_d');
+  if(c==='declined'){msg('Speichern abgebrochen.');return}
+  if(c==='rate_limited'){msg('Bitte einen Moment warten und erneut versuchen.');return}
+  if(d)d.open=true;
+  msg(c==='host_unavailable'?'Das Speichern von Dateien wird in dieser App nicht unterstützt. Öffne das Stempelbuch im Browser oder nutze unten die Textsicherung.':'Das Speichern als Datei ist in dieser Ansicht nicht verfügbar. Nutze unten die Textsicherung.')}
+async function doBackup(){try{msg(await saveFile(bkName()+'.json',bkJson()))}catch(e){dlErr(e)}}
+async function doCsv(){try{msg(await saveFile(iso(new Date())+'_export_stempelbuch.csv',String.fromCharCode(65279)+csv()))}catch(e){dlErr(e)}}
+function tplJson(){return JSON.stringify({format:'stempelbuch-vorlage',version:1,created:new Date().toISOString(),passes:S.passes.map(function(p){var sp={};for(var i=1;i<=p.total;i++){var n=nm(p,i);if(n)sp[i]=n}return{name:p.name,total:p.total,spots:sp,geo:p.geo}})})}
+async function doTpl(){try{msg(await saveFile(iso(new Date())+'_vorlage_stempelbuch.json',tplJson()))}catch(e){dlErr(e)}}
+var TP=null;
+function pn(s){return String(s||'').trim().toLowerCase()}
+function parseTpl(t){
+  var j=JSON.parse(t),src=j&&j.format==='stempelbuch-vorlage'?j.passes:(j&&j.state?j.state.passes:j&&j.passes);
+  if(!Array.isArray(src)||!src.length)throw 0;
+  return src.map(function(p,i){
+    var sp={},k,n,tot=Math.min(1000,Math.max(1,parseInt(p.total,10)||10));
+    if(p.spots&&typeof p.spots==='object')for(k in p.spots){n=parseInt(k,10);if(n>=1&&n<=1000&&typeof p.spots[k]==='string'&&p.spots[k].trim())sp[n]=p.spots[k].trim()}
+    if(p.list==='t430')for(n=1;n<=tot;n++){var b=base(p,n);if(b&&!sp[n])sp[n]=b}
+    return{id:'p'+Date.now()+'_'+i,name:String(p.name||'Pass'),total:tot,stamps:{},spots:sp,geo:p.geo&&typeof p.geo==='object'?p.geo:undefined}})}
+async function pickTpl(el){
+  var f=el.files&&el.files[0];if(!f)return;var box=document.getElementById('tp_box');
+  try{
+    var all=parseTpl(await f.text()),have={},skip=[];
+    S.passes.forEach(function(p){have[pn(p.name)]=1});
+    TP=all.filter(function(p){var k=pn(p.name);if(have[k]){skip.push(p.name);return false}have[k]=1;return true});
+    var ns=TP.reduce(function(a,p){return a+Object.keys(p.spots).length},0);
+    box.innerHTML='<div class="card" style="margin:10px 0 0;background:var(--bg)"><b>'+esc(f.name)+'</b><div class="hint">'+plural(TP.length,'neuer Pass','neue Pässe')+', '+plural(ns,'benannte Stelle','benannte Stellen')+'. Deine vorhandenen Pässe und Stempel bleiben unverändert.</div>'+(skip.length?'<div class="hint">Bereits vorhanden und übersprungen: '+esc(skip.join(', '))+'</div>':'')+(TP.length?'<div class="row"><button class="btn" onclick="applyTpl()">'+(TP.length===1?'Neuen Pass hinzufügen':'Neue Pässe hinzufügen')+'</button></div>':'<div class="hint">Alle Pässe dieser Vorlage sind schon vorhanden. Es gibt nichts hinzuzufügen.</div>')+'</div>';
+    msg('');
+  }catch(e){TP=null;box.innerHTML='';msg('Diese Datei ist keine gültige Vorlage oder Sicherung.')}
+  try{el.value=''}catch(x){}
+}
+function applyTpl(){if(!TP)return;TP.forEach(function(p){S.passes.push(p)});S.cur=TP[0].id;TP=null;VIEW='home';panel();render()}
+async function pickDir(){try{DIR=await window.showDirectoryPicker({mode:'readwrite'});msg('Ordner gewählt: '+DIR.name)}catch(e){if(e&&e.name==='AbortError')return;DIR=null;msg('Die Ordnerauswahl ist in dieser Ansicht nicht möglich. Beim Speichern wählst du den Ort im Dialog deines Geräts.')}lblDir()}
+async function lblDir(){
+  var l=document.getElementById('dir_lbl'),b=document.getElementById('dir_box');if(!l||!b)return;
+  if(!DIR){l.textContent='Den Speicherort wählst du beim Speichern im Dialog deines Geräts.';b.innerHTML='';return}
+  l.textContent='Ordner: '+DIR.name;
+  var names=[];try{for await(var e of DIR.entries()){if(e[1].kind==='file'&&/_backup_stempelbuch\.json$/.test(e[0]))names.push(e[0])}}catch(x){}
+  names.sort().reverse();
+  b.innerHTML=names.length?'<label for="dir_sel">Sicherung im Ordner wählen</label><select id="dir_sel">'+names.map(function(n){return'<option>'+esc(n)+'</option>'}).join('')+'</select><div class="row"><button class="btn ghost" onclick="loadFromDir()">Laden</button></div>':'<p class="hint">Im Ordner liegt keine Sicherung (Endung _backup_stempelbuch.json).</p>';
+}
+async function loadFromDir(){var s=document.getElementById('dir_sel');if(!s||!DIR)return;try{var fh=await DIR.getFileHandle(s.value);await tryRestore(await fh.getFile())}catch(e){msg('Die Datei konnte nicht gelesen werden.')}}
+async function pickRestore(el){var f=el.files&&el.files[0];if(!f)return;await tryRestore(f);try{el.value=''}catch(e){}}
+async function tryRestore(f){
+  var box=document.getElementById('rs_box');
+  try{
+    var r=parseBk(await f.text());RS=r.st;
+    var ns=RS.passes.reduce(function(a,p){return a+Object.keys(p.stamps).length},0);
+    box.innerHTML='<div class="card" style="margin:10px 0 0;background:var(--bg)"><b>'+esc(f.name)+'</b><div class="hint">'+plural(RS.passes.length,'Pass','Pässe')+', '+plural(ns,'Stempel','Stempel')+(/^\d{4}-\d{2}-\d{2}/.test(r.created)?', erstellt am '+fd(r.created.slice(0,10)):'')+'</div><div class="row"><button class="btn" onclick="applyRestore()">Jetzt wiederherstellen</button></div><div class="hint">Ersetzt alle aktuell gespeicherten Daten.</div></div>';
+    msg('');
+  }catch(e){RS=null;box.innerHTML='';msg('Diese Datei ist keine gültige Stempelbuch-Sicherung.')}
+}
+function copyTxt(t){try{navigator.clipboard.writeText(t).then(function(){msg('Kopiert.')},fb)}catch(e){fb()}
+  function fb(){var a=document.getElementById('f_j');a.value=t;a.select();msg('Text markiert. Jetzt manuell kopieren.')}}
+function imp(){try{RS=parseBk(v('f_j')).st;applyRestore()}catch(e){msg('Der Text ist keine gültige Sicherung.')}}
+
+S=load();migrate();render();checkStore();document.getElementById('nojs').hidden=true;INIT=initSample();INITD=initDl();document.getElementById('ver').textContent=VERSION;
+</script>
+</body>
+</html>
